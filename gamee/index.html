@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2c22">
+<title>صراع السلطة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#d9b25f;--gold2:#f6dc93;--ink:#f7efdc;--mute:#9fbcae;--good:#5fe0a0;--bad:#ff8b85;--font:'Cairo',system-ui,'Segoe UI',Tahoma,sans-serif;--display:'Cairo',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--font);color:var(--ink);background:radial-gradient(120% 80% at 50% 35%,#15503e,#0b2c22 60%,#061a14);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button,input{font-family:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:disabled{cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.ic{width:1.2em;height:1.2em;flex:none;display:inline-block;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+bdi.m{font-variant-numeric:tabular-nums;unicode-bidi:isolate;white-space:nowrap}
+
+/* أزرار */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:7px 16px;border-radius:40px;font-weight:900;font-size:16px;color:var(--ink);background:linear-gradient(180deg,#17533f,#0d3629);border:2px solid #b99a55;box-shadow:inset 0 0 0 3px #0003,0 5px 14px #0007}
+.btn.gold,.btn.green{background:linear-gradient(180deg,#e9ad45,#c2841f);border-color:#f3cf7c;color:#fff6dd;text-shadow:0 1px 2px #6b430080}
+.btn.violet{}.btn.red{background:linear-gradient(180deg,#b84a48,#8a2b30)}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.45}
+.btn .ic{font-size:22px}
+
+/* شاشة اللعب */
+#app{height:100vh;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
+#top{display:flex;justify-content:space-between;align-items:center;height:30px;flex:none}
+#menuBtn{color:var(--gold2);font-size:28px;line-height:1}
+#clock{font-weight:900;font-size:15px;color:var(--gold2);border:1px solid #d9b25f66;border-radius:20px;padding:0 12px;display:flex;gap:6px;align-items:center}
+#clock.low{color:var(--bad);border-color:var(--bad)}
+#players{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;flex:none;padding-bottom:8px}
+.pl{position:relative;display:flex;align-items:center;gap:9px;min-width:0;padding:8px 10px;border-radius:14px;background:linear-gradient(160deg,#17503d,#0d362a);border:1.5px solid #3f7a63;box-shadow:0 5px 14px #0006}
+.pl.on{border-color:var(--gold2);box-shadow:0 0 16px -2px var(--gold),0 5px 14px #0006}
+.pl.out{opacity:.4;filter:grayscale(1)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--c);border:2px solid #ffffffb0;display:flex;align-items:center;justify-content:center;flex:none;font-size:20px;color:#fff}
+.pl .inf{min-width:0;flex:1}
+.pl .nm{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.pl .cash{display:block;font-size:19px;font-weight:900;color:var(--gold2);line-height:1.3;text-align:right}
+.pl .meta{font-size:11px;color:var(--mute);line-height:1.2}
+.turnpill{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:900;line-height:1.6;padding:0 14px;border-radius:20px;background:linear-gradient(#f6d68a,#d39a37);color:#4a2d00;box-shadow:0 0 12px #d9b25f88}
+.float{position:absolute;left:8px;top:4px;font-weight:900;font-size:13px;pointer-events:none;animation:floatUp 1.5s ease-out forwards;text-shadow:0 2px 6px #000}
+@keyframes floatUp{from{opacity:0;transform:translateY(12px)}20%{opacity:1}to{opacity:0;transform:translateY(-10px)}}
+#boardArea{flex:1;min-height:0;position:relative}
+#board{position:absolute;inset:0;width:100%;height:100%;direction:ltr;overflow:visible}
+.tile{cursor:pointer}.tile .base{stroke:#8a6a37;stroke-width:1.5}
+.tile.here .base{stroke:#fff3b0;stroke-width:6;filter:drop-shadow(0 0 8px #ffd75a)}
+.token{transition:transform .22s ease-in-out;pointer-events:none}
+.token.on .ring{animation:ring 1.1s infinite}
+@keyframes ring{50%{opacity:.25}}
+#card{position:absolute;left:50%;top:var(--ct,4px);transform:translateX(-50%);width:min(190px,52%);text-align:center;border-radius:14px;padding:5px 8px;background:linear-gradient(#fdf6e6,#f3e5c4);border:3px solid #d5ab5c;color:#4a2f12;box-shadow:0 10px 30px #000a;animation:pop .3s}
+#card:empty{display:none}
+#card .art{height:clamp(30px,6.5vh,72px);margin-bottom:2px}#card .art svg.b{height:100%;width:100%}#card .art .ic{font-size:clamp(30px,7vh,60px);color:#8a5a14}
+#card h3{font-size:16px;line-height:1.45;font-weight:900}
+#card .price{display:inline-block;font-size:17px;font-weight:900;border:1.5px solid #d5ab5c;background:#f0d9a2;border-radius:9px;padding:0 16px}
+#card p{font-size:13px;font-weight:700;line-height:1.6}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.85)}}
+#dice{position:absolute;left:50%;top:var(--dt,60%);transform:translate(-50%,-50%);display:flex;gap:14px;direction:ltr;--d:clamp(30px,9vw,46px);pointer-events:none}
+.dwrap{width:var(--d);height:var(--d);perspective:600px}
+.tilt{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(18deg)}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform calc(1s * var(--spd,1)) cubic-bezier(.2,.8,.25,1.05)}
+.face{position:absolute;inset:0;border-radius:18%;background:linear-gradient(145deg,#fffdf6,#e6d9bb);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:11%;box-shadow:inset 0 0 0 1px #b99a5a}
+.face i{width:74%;height:74%;border-radius:50%;place-self:center;background:#14241d}
+#hand{display:flex;gap:6px;justify-content:center;flex:none;min-height:28px}
+.mini{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:900;border-radius:20px;padding:2px 11px;background:linear-gradient(145deg,var(--a),var(--b));border:1px solid #fff5;white-space:nowrap}
+#panel{flex:none;display:flex;flex-direction:column;gap:9px;padding:11px 11px 8px;border-radius:18px;background:linear-gradient(#a9763a,#7a5024);border:2px solid #d9a95c;box-shadow:0 8px 24px #0008,inset 0 0 0 3px #0002}
+#panel .btn{min-height:50px}
+#panel .btn.second{min-height:44px}
+#pill{align-self:center;font-size:12.5px;font-weight:900;padding:0 18px;border-radius:20px;background:#5d3b1a;border:1px solid #d9a95c;color:var(--gold2)}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:44px;align-items:center}
+.chips button{font-size:12px;font-weight:900;border-radius:20px;padding:6px 12px;background:#0d3629;border:1.5px solid #b99a55;display:flex;gap:5px;align-items:center}
+.chips button.sel{background:var(--gold2);color:#3b2500}
+@media (orientation:landscape) and (min-width:640px){
+  #app{max-width:none;display:grid;grid-template-columns:clamp(250px,32vw,360px) minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;grid-template-areas:"top board" "players board" ". board" "hand board" "panel board"}
+  #top{grid-area:top}#players{grid-area:players;align-self:start}#boardArea{grid-area:board}#hand{grid-area:hand}#panel{grid-area:panel}
+}
+@media (max-height:700px){.av{width:32px;height:32px;font-size:16px}.pl{padding:4px 8px}.pl .cash{font-size:16px}.pl .meta{display:none}#panel{gap:6px;padding:7px 8px 5px}#panel .btn{min-height:40px;font-size:14px}#panel .btn.second{min-height:36px}#hand{min-height:0}#card h3{font-size:15px}#card .price{font-size:14px}.chips{min-height:36px}}
+@media (max-height:460px){#players{gap:9px 6px}.av{display:none}.pl .cash{font-size:14px}#panel .btn{min-height:34px}#panel .btn.second{min-height:30px}#top{height:24px}}
+
+/* النوافذ */
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#03100ccc}
+.overlay.show{display:flex;animation:fade .2s}
+#modal{z-index:20}#sheet{z-index:30}#setup{z-index:25}
+@keyframes fade{from{opacity:0}}
+.box{width:min(380px,100%);max-height:calc(100dvh - 28px);overflow:auto;border-radius:20px;padding:18px;text-align:center;background:linear-gradient(#124333,#0a2b21);border:2px solid #b99a55;box-shadow:0 30px 70px #000c}
+.box h2{font-size:22px;color:var(--gold2);line-height:1.5}.box p{font-size:13.5px;color:#d5e4da;line-height:1.7;margin:4px 0}
+.row{display:flex;gap:8px;margin-top:12px}.col{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.hero{height:104px;border-radius:14px;margin-bottom:8px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,var(--t1),var(--t2));color:var(--tc,#233)}
+.hero svg.b{width:130px;height:100px}.hero .ic{font-size:58px;margin:auto}
+.t-house{--t1:#fff2e8;--t2:#f7c6ad}.t-apartment{--t1:#eef4ff;--t2:#b7cdf7}.t-shop{--t1:#e9fbf3;--t2:#aee5cd}.t-land{--t1:#fbf5dc;--t2:#dfc98a}.t-gift{--t1:#b45be0;--t2:#64228f;--tc:#fff}.t-loss{--t1:#c4394f;--t2:#5d0f22;--tc:#fff}.t-event{--t1:#ffb02e;--t2:#c45a0a;--tc:#fff}.t-street{--t1:#59687a;--t2:#2e3947;--tc:#fff}.t-start{--t1:#ffe9ac;--t2:#c8922f}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 10px;border-radius:20px;background:#ffffff14;border:1px solid #ffffff22}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.stats div{background:#0005;border-radius:11px;padding:5px 3px}.stats small{display:block;font-size:10.5px;color:var(--mute)}.stats b{font-size:15px;color:var(--gold2)}
+.opts{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.opt{display:flex;align-items:center;gap:9px;width:100%;text-align:right;padding:7px 11px;border-radius:12px;background:#0005;border:1.5px solid #ffffff18;font-size:13px;font-weight:700}
+.opt span{flex:1;min-width:0}.opt small{display:block;font-size:10.5px;color:var(--mute)}
+.list{text-align:right;font-size:13px;max-height:55dvh;overflow:auto;margin-top:8px}.list>div{padding:7px 2px;border-bottom:1px solid #ffffff12;line-height:1.7}.list .ic{color:var(--gold);font-size:19px;margin-inline-end:6px}
+.rank{display:flex;align-items:center;gap:10px;text-align:right;padding:7px 11px;border-radius:13px;background:#0005;border:1.5px solid var(--c);margin-bottom:6px}
+.rank .n{font-size:20px;font-weight:900;color:var(--gold)}.rank .d{flex:1;font-size:11.5px;color:var(--mute)}.rank .d b{display:block;font-size:14px;color:var(--ink)}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid #ffffff12;font-weight:700;font-size:13.5px}
+.setting button{min-width:74px;padding:6px 10px;border-radius:20px;background:#0007;border:1.5px solid #ffffff22;font-weight:900;font-size:12px}
+.setting button.sel{background:var(--gold);color:#2b1b02}.setting input{width:140px;accent-color:var(--gold);direction:ltr}
+
+/* الرئيسية وإعداد المباراة */
+#setup{display:none;padding:0;background:radial-gradient(100% 70% at 50% 30%,#175440,#0c3226 55%,#071f18);overflow:auto}
+#setup.show{display:block}
+.screen{position:relative;max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:clamp(14px,3vh,28px) 34px;text-align:center}
+.frame{position:fixed;inset:8px;pointer-events:none;border:1.5px solid #b99a5590;border-radius:16px;max-width:460px;margin:0 auto}
+.frame::before,.frame::after{content:"";position:absolute;left:50%;width:18px;height:18px;border:1.5px solid #b99a55;transform:translateX(-50%) rotate(45deg);background:#0c3226}
+.frame::before{top:-10px}.frame::after{bottom:-10px}
+.lineart{position:absolute;top:0;left:0;width:100%;height:30vh;opacity:.16;pointer-events:none}
+.round{position:absolute;top:22px;width:44px;height:44px;border-radius:50%;background:#10402f;border:1.5px solid #3f7a63;color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:22px;z-index:2}
+.round.r{right:22px}.round.l{left:22px}
+.backlbl{position:absolute;right:76px;top:30px;font-weight:900;color:var(--gold);font-size:15px}
+.crown{width:clamp(90px,30vw,150px);height:auto;filter:drop-shadow(0 0 22px #d9b25f66);flex:none}
+.name{font-size:clamp(34px,11vw,52px);font-weight:900;line-height:1.4;background:linear-gradient(#fdeab0,#c9953d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 2px #0008)}
+.name.sm{font-size:clamp(26px,8vw,34px)}
+.divider{display:flex;align-items:center;gap:10px;width:100%;color:var(--gold);font-weight:900;font-size:15px;margin:clamp(5px,1.6vh,14px) 0 8px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#b99a55,transparent)}
+.subtitle{color:var(--gold2);font-weight:700;font-size:16px}
+.menu{width:100%;display:flex;flex-direction:column;gap:14px;margin-top:clamp(16px,5vh,46px)}
+.menu .btn{min-height:clamp(48px,8vh,64px);font-size:19px;justify-content:space-between;padding:6px 26px}
+.menu .btn span{flex:1}.menu .btn .ic{font-size:28px}
+.link{margin-top:auto;padding:14px;color:var(--gold);font-weight:700;font-size:14px}
+.pills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.pills button{padding:7px 4px;border-radius:30px;border:2px solid #2f7a5c;background:#0f3d2d;font-weight:900;font-size:14px;line-height:1.5}
+.pills button small{display:block;font-size:11px;opacity:.8}
+.pills button.sel{background:linear-gradient(#e9ad45,#c2841f);border-color:#f3cf7c;box-shadow:0 0 16px #d9b25f66}
+.seat{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;margin-bottom:8px;border-radius:12px;background:#0f3d2d;border:1.5px solid #2f7a5c}
+.seat .av{width:36px;height:36px;font-size:18px}
+.seat input{flex:1;min-width:0;background:none;border:0;font-weight:900;font-size:16px;user-select:text;-webkit-user-select:text}
+.seat input::placeholder{color:var(--ink)}
+.seat button{border-radius:20px;border:1.5px solid #b99a55;color:var(--gold2);font-size:12px;font-weight:900;padding:2px 12px;display:flex;gap:5px;align-items:center}
+.seat button.ai{border-color:#4d93c4;color:#9fd4ff}
+.screen .start{margin-top:auto}
+
+/* بطاقة السحب والمؤثرات */
+.stage{width:min(280px,86vw);text-align:center;z-index:2}
+.flip{width:180px;height:250px;margin:0 auto 12px;perspective:900px}
+.flipin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:flip 1s .05s both}
+@keyframes flip{from{transform:rotateY(180deg) scale(.7)}to{transform:none}}
+.cf,.cb{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid #e8c678;box-shadow:0 20px 40px #000a}
+.cf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(155deg,var(--a),var(--b))}
+.cb{transform:rotateY(180deg);background:#10402f;display:flex;align-items:center;justify-content:center;color:var(--gold)}.cb .ic{font-size:70px}
+.cf .big{font-size:38px;font-weight:900}.cf .ic{font-size:66px;stroke-width:1.4}.cf b{font-size:19px}.cf small{font-size:12px;padding:0 12px}
+.rays{position:fixed;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;pointer-events:none;background:repeating-conic-gradient(#ffd45a44 0 7deg,transparent 7deg 18deg);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legend-title{font-size:26px;font-weight:900;color:var(--gold2)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+#toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;z-index:35;background:#06140ff2;border:1.5px solid var(--gold);border-radius:30px;padding:9px 22px;font-weight:900;font-size:14px;transition:.25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="16" cy="16" r="1.2"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="16" rx="2.5"/><path d="M8 6.5 4.6 7.6a2 2 0 0 0-1.300 2.500l3 9.300a2 2 0 0 0 2.500 1.300L13 19.500"/><path d="m14 8 1.200 2.400 2.600.4-1.900 1.800.5 2.600-2.400-1.300-2.400 1.300.5-2.600-1.900-1.800 2.600-.4z"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+  <symbol id="i-apartment" viewBox="0 0 24 24"><path d="M5 21V4h10v17M15 9h4v12M3 21h18M8 8h1M11 8h1M8 12h1M11 12h1M8 16h1M11 16h1"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 10 5.500 4h13L20 10M4 10a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0 2.700 2.700 0 0 0 5.300 0M5.500 12.500V20h13v-7.500M10 20v-4h4v4"/></symbol>
+  <symbol id="i-land" viewBox="0 0 24 24"><path d="M3 18h18M6 18V9l2-2 2 2v9M14 18V9l2-2 2 2v9M3 12h18M3 15h18"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7C9 7 7 6 7 4.500S10 2 12 7c2-5 5-4 5-2.500S15 7 12 7z"/></symbol>
+  <symbol id="i-loss" viewBox="0 0 24 24"><path d="M3 6l6 6 4-4 8 8"/><path d="M15 16h6v-6"/></symbol>
+  <symbol id="i-event" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-7z"/></symbol>
+  <symbol id="i-street" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.500v3M12 17v3"/></symbol>
+  <symbol id="i-start" viewBox="0 0 24 24"><path d="M5 21V3M5 4h13l-3 4.500L18 13H5"/></symbol>
+  <symbol id="i-protect" viewBox="0 0 24 24"><path d="M12 3 4.500 6v6c0 4.500 3.200 7.500 7.500 9 4.300-1.500 7.500-4.500 7.500-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/></symbol>
+  <symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.800"/><circle cx="17" cy="17" r="2.800"/></symbol>
+  <symbol id="i-partner" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.200"/><circle cx="16" cy="8" r="3.200"/><path d="M2.500 20c0-7.500 9.500-7.500 9.500-2 0-5.500 9.500-5.500 9.500 2"/></symbol>
+  <symbol id="i-rescue" viewBox="0 0 24 24"><circle cx="14" cy="4.500" r="2"/><path d="m6 11 4-3 4 1 2.500 4 3.500 1M13 10l-2 5 4 3 1 4M11 15l-3 4-4 1"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.300-5.600M20 3v5h-5"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.800C14 7.300 9 7 9 9.800s6 1.600 6 4.400-5 2.500-6 1M12 6v12"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 8 4.500 4L12 5l4.500 7L21 8l-2 11H5z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 17h6M2 13v3M22 13v3"/><circle cx="12" cy="3.500" r="1"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></symbol>
+  <symbol id="i-castle" viewBox="0 0 24 24"><path d="M3 21V8h3v3h3V8h2V3h5l-2 2 2 2h-3v1h2v3h3V8h3v13zM10 21v-4h4v4"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9l6 6M22 9l-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M5 11l7-7 7 7"/></symbol>
+</svg>
+
+<div id="app">
+  <div id="top"><button id="menuBtn" aria-label="القائمة"><svg class="ic"><use href="#i-menu"/></svg></button><span id="clock"></span></div>
+  <header id="players"></header>
+  <main id="boardArea"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg><div id="card" role="status"></div><div id="dice"></div></main>
+  <div id="hand"></div>
+  <nav id="panel"></nav>
+</div>
+
+<div class="overlay" id="modal" role="dialog" aria-modal="true"></div>
+<div class="overlay" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="overlay" id="setup"></div>
+<div id="toast" role="status"></div>
+<canvas id="fx"></canvas>
+
+<script>
+'use strict';
+/* =====================================================================
+   الإعدادات المركزية
+===================================================================== */
+const GAME_CONFIG = {
+  saveKey: 'powerStruggle.save.v1',
+  modes:{
+    short :{name:'قصيرة', minutes:3,  tiles:24, rentBoost:2.2},
+    medium:{name:'متوسطة',minutes:7,  tiles:32, rentBoost:1.8},
+    long  :{name:'طويلة', minutes:15, tiles:40, rentBoost:1.5}
+  },
+  startMoney: 1000,
+  passStartBonus: 200,
+  maxSlots: 3,
+  drawSpecialChance: 0.30,        // احتمال أن تكون البطاقة المسحوبة خاصة
+  maxConsecutiveDraws: 2,         // بعدها يجب رمي النرد
+  sellRate: 0.75,
+  upgradeRate: 0.5,
+  levelMultipliers: [1, 2.2, 4, 6.5],
+  partnershipRounds: 3,
+  partnershipShare: 0.5,
+  animationSpeed: 1,
+  moneyCards: [
+    {value:50,weight:20},{value:100,weight:26},{value:150,weight:22},{value:200,weight:15},{value:300,weight:10},
+    {value:500,weight:5},{value:750,weight:1.3},{value:1000,weight:.5},{value:2000,weight:.15},{value:6700,weight:.035},{value:8100,weight:.015}
+  ],
+  bigDraw: 500,        // بعد سحب كبير تكون السحبات الثلاث التالية صغيرة
+  specialCards: {
+    disc10 :{name:'تخفيض 10%', icon:'percent', weight:24, rarity:'common',  percent:10, desc:'يخفض إيجاراً واحداً بنسبة 10%'},
+    disc20 :{name:'تخفيض 20%', icon:'percent', weight:18, rarity:'common',  percent:20, desc:'يخفض إيجاراً واحداً بنسبة 20%'},
+    retry  :{name:'إعادة الحظ', icon:'retry',  weight:14, rarity:'uncommon', desc:'رمية إضافية بعد رميتك، مرة واحدة في الدور'},
+    partner:{name:'الشراكة',    icon:'partner',weight:12, rarity:'uncommon', desc:'نصف إيجار عقار منافس لمدة 3 دورات'},
+    rescue :{name:'النجاة',     icon:'rescue', weight:12, rarity:'uncommon', desc:'بدل دفع الإيجار تنتقل لأقرب مربع فارغ أمامك'},
+    disc40 :{name:'تخفيض 40%', icon:'percent', weight:9,  rarity:'rare',    percent:40, desc:'يخفض إيجاراً واحداً بنسبة 40%'},
+    protect:{name:'الحماية',    icon:'protect',weight:8,  rarity:'rare',    desc:'يلغي إيجاراً واحداً بالكامل'},
+    disc60 :{name:'تخفيض 60%', icon:'percent', weight:3,  rarity:'epic',    percent:60, desc:'يخفض إيجاراً واحداً بنسبة 60%'}
+  },
+  rarities: {
+    common  :{name:'شائعة',       a:'#4f7690', b:'#27455c'},
+    uncommon:{name:'غير شائعة',   a:'#1fa67a', b:'#0c5c48'},
+    rare    :{name:'نادرة',       a:'#3d7be0', b:'#23348a'},
+    epic    :{name:'نادرة جداً',  a:'#c153d8', b:'#5b1a7e'}
+  },
+  playerColors: ['#ef3e5b','#2f9bff','#17c98a','#a46bff'],
+  types: {
+    house    :{name:'بيت',   priceMult:1.00, rentRate:.18},
+    apartment:{name:'شقق',   priceMult:1.35, rentRate:.20},
+    shop     :{name:'محل',   priceMult:1.15, rentRate:.22},
+    land     :{name:'أرض',   priceMult:0.70, rentRate:.15},
+    gift     :{name:'هدية'},
+    loss     :{name:'خسارة'},
+    street   :{name:'شارع'},
+    event    :{name:'حدث'},
+    start    :{name:'البداية'}
+  },
+  gifts: [
+    {money:150, text:'جائزة أفضل جار'},{money:250, text:'أرباح استثمار صغير'},
+    {money:400, text:'هدية من غرفة التجارة'},{card:true, text:'ظرف غامض فيه بطاقة خاصة'}
+  ],
+  losses: [
+    {money:100, text:'فاتورة الكهرباء'},{money:180, text:'إصلاح أنابيب المياه'},
+    {money:250, text:'ضريبة البلدية'},{money:350, text:'خسارة في صفقة متسرعة'}
+  ],
+  events: [
+    {kind:'money', value:300, title:'مهرجان التسوق', text:'المدينة تعج بالزوار وتربح 300$'},
+    {kind:'maintain', title:'صيانة عامة', text:'تدفع 40$ عن كل عقار و60$ عن كل مستوى تطوير'},
+    {kind:'walk', steps:3, dir:1,  title:'طريق سريع', text:'تقدم 3 خطوات'},
+    {kind:'walk', steps:3, dir:-1, title:'تحويلة مرورية', text:'ارجع 3 خطوات'},
+    {kind:'collect', value:75, title:'حفل الافتتاح', text:'كل منافس يدفع لك 75$ أو ما يملك'},
+    {kind:'card', title:'صديق في البلدية', text:'تحصل على بطاقة خاصة'},
+    {kind:'home', title:'دعوة ملكية', text:'توجه إلى ساحة البداية واستلم المكافأة'}
+  ]
+};
+
+/* =====================================================================
+   الخريطة: 50 مربعاً
+===================================================================== */
+const NAMES = {
+  house:['بيت الياسمين','دار النخيل','بيت الورد','دار السلام','بيت القمر','دار الزيتون','بيت الأندلس','قصر الفيروز','قصر الملك'],
+  apartment:['شقق الربيع','برج النرجس','شقق المرجان','برج الأفق','شقق الكرادة','برج اللؤلؤ','أبراج المجد','برج المملكة'],
+  shop:['فرن الحي','مقهى المتنبي','سوق العطارين','مكتبة الحكمة','صاغة الذهب','معرض السجاد','مجمع الواحة','سوق الخليج','المول الكبير'],
+  land:['أرض البستان','أرض النهر','أرض السدرة','أرض التلال','أرض الغزلان','أرض المنارة','أرض الفرات','أرض دجلة'],
+  gift:['صندوق الهدايا','هدية الحي','مفاجأة سارة','كنز صغير'],
+  loss:['ضرائب','أعطال','غرامة','صفقة خاسرة'],
+  street:['شارع الرشيد','شارع النصر','شارع المنصور','شارع الأميرات'],
+  event:['حدث المدينة','أخبار عاجلة','ساحة الأحداث','سوق المفاجآت'],
+  start:['ساحة البداية']
+};
+const LAYOUTS = {
+  24:'start shop house gift land apartment street shop loss house land event apartment shop gift house street land loss apartment event shop house land',
+  32:'start shop house gift land apartment street shop loss house land event apartment shop gift house street land house loss apartment shop event land house gift shop apartment street house loss land',
+  40:'start shop house gift land apartment street shop loss house land event apartment shop gift house street land house loss apartment shop event land house gift shop apartment street house loss land apartment event shop house land street apartment shop'
+};
+const r10 = n => Math.round(n/10)*10;
+const r50 = n => Math.round(n/50)*50;
+let TILES=[], N=0, MODE=GAME_CONFIG.modes.medium;
+function setMode(key){
+  MODE=GAME_CONFIG.modes[key]||GAME_CONFIG.modes.medium;
+  const count={}, layout=LAYOUTS[MODE.tiles].split(' ');
+  N=layout.length;
+  TILES=layout.map((type,i)=>{
+    count[type]=count[type]||0;
+    const t={i,type,name:NAMES[type][count[type]++]};
+    const c=GAME_CONFIG.types[type];
+    if(c.priceMult){
+      t.price=r50((250+i*900/N)*c.priceMult);
+      t.rent=r10(t.price*c.rentRate);
+      t.upgrade=r50(t.price*GAME_CONFIG.upgradeRate);
+    }
+    return t;
+  });
+}
+setMode('medium');
+const isProp = i => TILES[i].price !== undefined;
+
+/* =====================================================================
+   أدوات مساعدة
+===================================================================== */
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('en-US') + '$';
+const M = n => `<bdi dir="ltr" class="m">${fmt(n)}</bdi>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich = s => esc(s).replace(/([+\-]?\d[\d,]*\$)/g, '<bdi dir="ltr" class="m">$1</bdi>');
+const icon = (n,cls='') => `<svg class="ic ${cls}"><use href="#i-${n}"/></svg>`;
+const sleep = ms => new Promise(res => setTimeout(res, ms*GAME_CONFIG.animationSpeed));
+const rand = n => Math.floor(Math.random()*n);
+function weighted(list){
+  let x = Math.random()*list.reduce((s,e)=>s+e.weight,0);
+  for(const e of list){ x -= e.weight; if(x < 0) return e; }
+  return list[list.length-1];
+}
+const drawSpecialKey = () => weighted(Object.entries(GAME_CONFIG.specialCards).map(([key,c])=>({key,weight:c.weight}))).key;
+
+/* =====================================================================
+   الرسوم
+===================================================================== */
+function buildingSVG(type, level){
+  const R=(x,y,w,h,f,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+  const P=(d,f)=>`<path d="${d}" fill="${f}"/>`;
+  const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const win=(x,y,w=6,h=6)=>R(x,y,w,h,'#2b5573',1)+R(x+.8,y+.8,w-1.6,h/2-.8,'#ffe48a',.5);
+  const tree=(x,y)=>R(x-1,y-6,2,6,'#6b4423')+C(x,y-9,5,'#2f9e5b')+C(x-1.5,y-10.5,2.5,'#63c683');
+  let s = `<ellipse cx="32" cy="57" rx="29" ry="5" fill="#000" opacity=".18"/>`;
+  if(type==='house'){
+    if(level===0) s += R(18,36,28,20,'#fff3df')+R(40,36,6,20,'#e8d3b3')+P('M13 38 32 21 51 38Z','#d4553a')+P('M32 21 51 38H42Z','#a93c27')+R(28,44,8,12,'#7a4a28',1)+win(20,42)+win(38,42);
+    if(level===1) s += R(41,21,6,13,'#8d5a45')+R(12,34,40,22,'#fff3df')+R(44,34,8,22,'#e8d3b3')+P('M8 36 32 17 56 36Z','#d4553a')+P('M32 17 56 36H45Z','#a93c27')+R(28,43,9,13,'#7a4a28',1)+win(16,41,8,8)+win(41,41,8,8)+C(32,28,3.5,'#2b5573');
+    if(level===2) s += R(43,9,6,13,'#8d5a45')+R(12,26,40,30,'#fff3df')+R(44,26,8,30,'#e8d3b3')+P('M7 28 32 8 57 28Z','#d4553a')+P('M32 8 57 28H46Z','#a93c27')+win(16,31,8,8)+win(28,31,8,8)+win(40,31,8,8)+R(10,40,44,2.5,'#c9774f')+win(16,45,8,8)+win(40,45,8,8)+R(28,45,8,11,'#7a4a28',1);
+    if(level===3) s += R(3,36,16,20,'#f3e2c4')+P('M1 37 11 28 21 37Z','#b23a48')+win(7,41,7,7)+R(17,24,32,32,'#fff8ea')+P('M13 26 33 7 53 26Z','#b23a48')+P('M13 26 33 7 53 26 49 26 33 11.5 17 26Z','#ffd04a')+win(21,29,7,8)+win(38,29,7,8)+C(33,20,3.5,'#2b5573')+R(17,39,32,2.5,'#ffd04a')+win(21,45,7,8)+win(38,45,7,8)+P('M29 56V47q4-5 8 0v9Z','#7a4a28')+tree(56,56)+R(32.4,1,1.2,8,'#555')+P('M33.6 1h9l-2.5 2.6 2.5 2.6h-9Z','#ffd04a');
+  } else if(type==='apartment'){
+    const floors=[3,4,5,5][level], h=floors*8+8, y=56-h;
+    if(level>=2) s += R(6,34,16,22,'#6f93dd')+win(9,38,4,5)+win(15,38,4,5)+win(9,47,4,5)+win(15,47,4,5);
+    if(level===3) s += R(43,28,16,28,'#6f93dd')+win(46,32,4,5)+win(52,32,4,5)+win(46,41,4,5)+win(52,41,4,5);
+    s += R(19,y,26,h,level===3?'#2f4f9e':'#4a78d6',1)+R(38,y,7,h,'#000" opacity=".16')+R(17,y-2,30,3,level===3?'#ffd04a':'#24438c',1);
+    for(let f=0;f<floors;f++) for(let c=0;c<3;c++){ if(f===floors-1 && c===1) continue; s += win(22+c*7.3, y+4+f*8, 5, 5); }
+    s += R(28.5,47,7,9,'#1c2f5e',1);
+    if(level>=1) s += R(25,45,14,2.5,'#ffd04a',1);
+    if(level===3) s += P('M24 '+(y-2)+'L32 '+(y-9)+'L40 '+(y-2)+'Z','#ffd04a')+R(31.4,y-12,1.2,4,'#ffd04a');
+  } else if(type==='shop'){
+    const awning=(x,y,w)=>{ const n=6, sw=w/n; let a=''; for(let k=0;k<n;k++){ const c=k%2?'#fff':(level===3?'#b8283f':'#0f9a6e'); a+=R(x+k*sw,y,sw+.2,6,c)+C(x+k*sw+sw/2,y+6,sw/2,c);} return a; };
+    if(level===0) s += R(15,32,34,24,'#fdf6e3')+R(13,28,38,5,'#0b6e50',1)+awning(13,33,38)+R(19,43,13,10,'#8fd3ef',1)+R(37,43,8,13,'#7a4a28',1);
+    if(level===1) s += R(10,29,44,27,'#fdf6e3')+R(17,18,30,10,'#0b6e50',3)+C(24,23,2.6,'#ffd04a')+R(29,21.6,14,2.8,'#fff',1)+awning(8,30,48)+R(14,42,17,11,'#8fd3ef',1)+R(36,42,13,14,'#7a4a28',1);
+    if(level===2) s += R(9,17,46,39,'#fdf6e3')+R(46,17,9,39,'#e6dcc2')+R(7,13,50,5,'#0b6e50',1)+win(14,21,9,9)+win(27,21,9,9)+win(40,21,9,9)+awning(7,34,50)+R(13,45,19,9,'#8fd3ef',1)+R(37,44,12,12,'#7a4a28',1);
+    if(level===3) s += P('M20 16a12 12 0 0 1 24 0Z','#ffd04a')+R(31.3,0,1.4,5,'#ffd04a')+R(5,15,54,41,'#fff7e6')+R(3,13,58,4,'#ffd04a',1)+win(9,20,8,8)+win(21,20,8,8)+win(35,20,8,8)+win(47,20,8,8)+R(14,30,36,5,'#7d1d30',2)+R(19,31.8,26,1.6,'#ffd04a')+awning(4,36,56)+R(9,46,14,8,'#8fd3ef',1)+R(41,46,14,8,'#8fd3ef',1)+P('M26 56V48q6-5 12 0v8Z','#2b5573');
+  } else {
+    s += P('M32 35 62 47 32 60 2 47Z','#8fbf5a')+P('M2 47 32 60v3L2 50Z','#7a5a2e')+P('M62 47 32 60v3L62 50Z','#5e431f');
+    if(level===0){
+      for(let k=0;k<4;k++) s += R(5+k*7.5,43-k*3,2,7,'#8a6532')+R(52-k*7.5,43-k*3,2,7,'#8a6532');
+      s += R(31,27,1.8,22,'#5b4a36')+P('M33 27h13l-3.5 4 3.5 4H33Z','#e0523a')+C(20,49,2.5,'#4e9a45')+C(44,50,3,'#4e9a45')+C(33,54,2,'#4e9a45');
+    }
+    if(level===1) s += R(21,36,22,15,'#f5e3bd')+P('M17 37 32 25 47 37Z','#b88a3e')+R(28,41,8,10,'#6b4423',1)+tree(13,48)+tree(51,49);
+    if(level===2) s += P('M12 52V35q14-15 28 0v17Z','#d9d3c3')+P('M12 35q14-15 28 0l-3 1q-11-11-22 0Z','#b88a3e')+R(19,39,14,13,'#5e6f7d',1)+R(19,43,14,1,'#8fa1b0')+R(19,47,14,1,'#8fa1b0')+R(41,39,13,14,'#f5e3bd')+win(44,42,7,6)+tree(57,47)+tree(8,50);
+    if(level===3) s += R(20,9,18,42,'#c99a3f',1)+R(32,9,6,42,'#a57a28')+P('M18 10 29 1 40 10Z','#ffd04a')+[0,1,2,3,4].map(f=>win(23,13+f*7,5,4)+win(31,13+f*7,5,4)).join('')+R(39,33,15,19,'#f5e3bd')+P('M37 34 46.5 26 56 34Z','#b88a3e')+win(43,38,7,6)+`<ellipse cx="14" cy="49" rx="8" ry="3.5" fill="#53c1e8"/>`+tree(58,48)+tree(9,44);
+  }
+  return `<svg class="b" viewBox="0 0 64 64">${s}</svg>`;
+}
+function pawnSVG(color){
+  return `<svg viewBox="0 0 40 48"><ellipse cx="20" cy="43" rx="14" ry="4.5" fill="${color}"/><ellipse cx="20" cy="43" rx="14" ry="4.5" fill="#000" opacity=".3"/><path d="M8 42c0-10 8-12 9-19h6c1 7 9 9 9 19-6 4-18 4-24 0Z" fill="${color}" stroke="#fff" stroke-width="1.8"/><circle cx="20" cy="15" r="10" fill="${color}" stroke="#fff" stroke-width="1.8"/><circle cx="16.5" cy="11.5" r="3" fill="#fff" opacity=".65"/></svg>`;
+}
+const SKYLINE = (()=>{
+  let s=''; const hs=[30,52,38,70,44,62,34,80,48,58,36,66,42,54,32];
+  hs.forEach((h,k)=>{ const x=k*20; s+=`<rect x="${x}" y="${90-h}" width="18" height="${h}" fill="#05131f"/>`;
+    for(let y=96-h;y<84;y+=10) s+=`<rect x="${x+4}" y="${y}" width="3" height="4" fill="#ffd978" opacity="${(k+y)%3?'.75':'.15'}"/><rect x="${x+11}" y="${y}" width="3" height="4" fill="#ffd978" opacity="${(k*3+y)%4?'.2':'.8'}"/>`; });
+  return `<svg id="skyline" viewBox="0 0 300 90" preserveAspectRatio="xMidYMax slice">${s}</svg>`;
+})();
+
+/* =====================================================================
+   الإعدادات والصوت (موسيقى ومؤثرات مولّدة داخل الملف)
+===================================================================== */
+const SETTINGS_KEY='propertyKingdom.settings';
+const SET={music:true,sfx:true,vol:.5,speed:1};
+try{ Object.assign(SET,JSON.parse(localStorage.getItem(SETTINGS_KEY))||{}); }catch(e){}
+GAME_CONFIG.animationSpeed=SET.speed;
+function saveSettings(){ try{ localStorage.setItem(SETTINGS_KEY,JSON.stringify(SET)); }catch(e){} }
+const SOUND=(()=>{
+  let ac=null, music, fx, timer=0, next=0, bar=0;
+  const chords=[[130.81,261.63,329.63,392,493.88],[110,220,261.63,329.63,392],[87.31,174.61,220,261.63,329.63],[98,196,246.94,293.66,329.63]];
+  const scale=[523.25,587.33,659.25,783.99,880,1046.5];
+  function note(out,f,at,dur,vol,type='sine',attack=.01){
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type=type; o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,at);
+    g.gain.exponentialRampToValueAtTime(vol,at+attack);
+    g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+    o.connect(g); g.connect(out); o.start(at); o.stop(at+dur+.05);
+  }
+  function schedule(){
+    if(!ac||!SET.music||ac.state!=='running') return;
+    if(next<ac.currentTime) next=ac.currentTime+.1;
+    while(next<ac.currentTime+1.5){
+      chords[bar%4].forEach((f,k)=>note(music,f,next,5.2,k?.045:.08,k?'triangle':'sine',1.4));
+      [0.6,1.8,2.6,3.7].forEach(t=>{ if(Math.random()<.65) note(music,scale[rand(scale.length)],next+t,1.6,.05); });
+      next+=4.6; bar++;
+    }
+  }
+  function apply(){ if(ac){ music.gain.value=SET.music?SET.vol:0; fx.gain.value=SET.sfx?.8:0; schedule(); } }
+  function unlock(){
+    try{
+      if(!ac){
+        const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+        ac=new C(); music=ac.createGain(); fx=ac.createGain();
+        music.connect(ac.destination); fx.connect(ac.destination); apply();
+        timer=setInterval(schedule,500);
+      }
+      if(ac.state!=='running') ac.resume().then(schedule);
+    }catch(e){ ac=null; }
+  }
+  const FX={
+    click:t=>note(fx,660,t,.08,.12,'triangle'),
+    dice:t=>{ for(let k=0;k<9;k++) note(fx,180+rand(420),t+k*.08,.06,.14,'square'); },
+    step:t=>note(fx,420,t,.09,.1,'triangle'),
+    land:t=>{ note(fx,523,t,.25,.2); note(fx,784,t+.12,.4,.2); },
+    coin:t=>{ note(fx,988,t,.12,.18); note(fx,1319,t+.09,.35,.18); },
+    pay:t=>{ note(fx,392,t,.18,.2,'triangle'); note(fx,262,t+.13,.35,.2,'triangle'); },
+    card:t=>[523,659,784,988].forEach((f,k)=>note(fx,f,t+k*.07,.3,.14)),
+    turn:t=>{ note(fx,587,t,.2,.14); note(fx,880,t+.1,.3,.12); },
+    win:t=>[523,659,784,1047,784,1047,1319].forEach((f,k)=>note(fx,f,t+k*.14,.5,.2,'triangle'))
+  };
+  return { unlock, apply, play(n){ if(ac&&SET.sfx&&ac.state==='running') FX[n](ac.currentTime); },
+    pause(h){ if(ac) h?ac.suspend():ac.resume(); } };
+})();
+addEventListener('pointerdown',SOUND.unlock);
+addEventListener('keydown',SOUND.unlock);
+addEventListener('click',e=>{ SOUND.unlock(); if(e.target.closest('button')) SOUND.play('click'); });
+document.addEventListener('visibilitychange',()=>SOUND.pause(document.hidden));
+
+/* =====================================================================
+   الحالة والحفظ
+===================================================================== */
+let S = null;          // حالة المباراة
+let busy = false;      // قفل أثناء الحركة
+let epoch = 0;         // لإلغاء الحركات عند بدء مباراة جديدة
+let lockUntil = 0;
+let geo = null;
+let shownMoney = {};
+
+function save(){ try{ if(S) localStorage.setItem(GAME_CONFIG.saveKey, JSON.stringify(S)); }catch(e){} }
+function clearSave(){ try{ localStorage.removeItem(GAME_CONFIG.saveKey); }catch(e){} }
+function loadSave(){
+  try{
+    const d = JSON.parse(localStorage.getItem(GAME_CONFIG.saveKey));
+    const ok = d && d.v===1 && Array.isArray(d.players) && d.players.length>=2 && d.players.length<=4 &&
+      GAME_CONFIG.modes[d.mode] && Array.isArray(d.props) && d.props.length===GAME_CONFIG.modes[d.mode].tiles && d.players[d.turn] && Array.isArray(d.partners) && Array.isArray(d.log);
+    return ok ? d : null;
+  }catch(e){ return null; }
+}
+const cur = () => S.players[S.turn];
+const alive = () => S.players.filter(p=>!p.bankrupt);
+const owned = pid => S.props.map((p,i)=>p.o===pid?i:-1).filter(i=>i>=0);
+const rentAt = (i,l) => r10(TILES[i].rent * GAME_CONFIG.levelMultipliers[l] * MODE.rentBoost);
+const rentOf = i => rentAt(i,S.props[i].l);
+const invested = i => TILES[i].price + S.props[i].l*TILES[i].upgrade;
+const worth = p => p.money+owned(p.id).reduce((s,i)=>s+invested(i),0);
+const ranking = () => alive().sort((a,b)=>worth(b)-worth(a));
+const sellValue = i => Math.floor(invested(i)*GAME_CONFIG.sellRate);
+const partnerOn = i => S.partners.find(x=>x.tile===i);
+const canAct = () => !!S && !S.over && !busy && !S.pending && !cur().ai && Date.now()>=lockUntil;
+const drawBlocked = () => GAME_CONFIG.maxConsecutiveDraws>0 && cur().draws>=GAME_CONFIG.maxConsecutiveDraws;
+
+function log(text){ if(S.recap) S.recap.push(text); S.log.unshift(text); if(S.log.length>60) S.log.length=60; }
+
+function newGame(setupPlayers,mode='medium'){
+  setMode(mode);
+  epoch++; busy=false; closeModal(); closeSheet(); stopFx(); shownMoney={};
+  const list = setupPlayers.slice();
+  for(let i=list.length-1;i>0;i--){ const j=rand(i+1); [list[i],list[j]]=[list[j],list[i]]; }
+  S = {
+    v:1, mode, timeLeft:MODE.minutes*60, turn:0, round:1, turns:1, over:false, pending:null, dice:[1,1],
+    flags:{rolled:false,retry:false}, recap:[], turnMoney:GAME_CONFIG.startMoney, lastDice:null,
+    players:list.map((p,id)=>({id,name:p.name,color:p.color,ai:!!p.ai,money:GAME_CONFIG.startMoney,pos:0,cards:[],bankrupt:false,draws:0,
+      stats:{rentIn:0,rentOut:0,bought:0,best:0,outRound:0}})),
+    props:TILES.map(()=>({o:null,l:0})), partners:[], out:[], log:[]
+  };
+  log('بدأت المباراة، الترتيب: '+S.players.map(p=>p.name).join(' ثم '));
+  S.recap=[];
+  save();
+  $('#setup').classList.remove('show');
+  buildBoard(); render(); setDice(S.dice,false);
+  lockUntil = Date.now()+400;
+  toast('يبدأ اللعب '+cur().name, cur().color);
+  maybeAI();
+}
+
+/* =====================================================================
+   الخريطة المعينية (SVG)
+===================================================================== */
+const TW=100;
+let TH=66;
+/* ميل المعين حسب المساحة المتاحة */
+const bestTH = () => { const a=$('#boardArea'), k=N/4+1; return a.clientWidth?Math.round(Math.max(58,Math.min(86,((a.clientHeight*(k*TW+36)/a.clientWidth)-82)/k))):66; };
+function cellOf(i){
+  const k=N/4+1;
+  if(i<k) return [k-1-i,k-1];
+  i-=k; if(i<k-1) return [0,k-2-i];
+  i-=k-1; if(i<k-1) return [1+i,0];
+  i-=k-1; return [k-1,1+i];
+}
+const center = i => { const [c,r]=cellOf(i); return [(c-r)*TW/2,(c+r)*TH/2]; };
+const diamond = (x,y,w,h) => `${x},${y-h/2} ${x+w/2},${y} ${x},${y+h/2} ${x-w/2},${y}`;
+function pawnG(color){
+  return `<ellipse class="ring" cx="0" cy="2" rx="30" ry="13" fill="none" stroke="#fff3b0" stroke-width="4" opacity="0"/>
+    <ellipse cx="0" cy="3" rx="21" ry="9" fill="#0006"/>
+    <path d="M-20 0C-20-14-7-18-7-36H7C7-18 20-14 20 0C10 8-10 8-20 0Z" fill="${color}" stroke="#fff" stroke-width="2.5"/>
+    <ellipse cx="0" cy="-37" rx="13" ry="5" fill="${color}" stroke="#fff" stroke-width="2"/>
+    <circle cx="0" cy="-52" r="15" fill="${color}" stroke="#fff" stroke-width="2.5"/><circle cx="-5" cy="-57" r="4.500" fill="#fff" opacity=".7"/>`;
+}
+function buildBoard(){
+  TH=bestTH();
+  const k=N/4+1, W=k*TW, H=k*TH;
+  const board=$('#board');
+  board.setAttribute('viewBox',`${-W/2-18} ${-TH/2-52} ${W+36} ${H+82}`);
+  const rim=(dy,fill,grow)=>`<polygon points="${diamond(0,(H-TH)/2+dy,W+grow,H+grow*TH/TW)}" fill="${fill}"/>`;
+  let out=rim(20,'#4a2d12',34)+rim(8,'#8a5a2a',34)+rim(0,'#a9763a',34)+rim(0,'#135240',0)+
+    `<polygon points="${diamond(0,(H-TH)/2,(k-2)*TW,(k-2)*TH)}" fill="#155a45" stroke="#d9b25f55" stroke-width="3"/>`;
+  TILES.map((t,i)=>i).sort((a,b)=>center(a)[1]-center(b)[1]).forEach(i=>{ out+=`<g class="tile" id="tile${i}" data-i="${i}"></g>`; });
+  out+=S.players.map(p=>`<g class="token" id="tok${p.id}">${pawnG(p.color)}</g>`).join('');
+  board.innerHTML=out;
+  board.onclick=e=>{ const g=e.target.closest('.tile'); if(g) showTileInfo(+g.dataset.i); };
+  const faceMap={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  const rot={1:'rotateY(0deg)',6:'rotateY(180deg)',2:'rotateY(90deg)',5:'rotateY(-90deg)',3:'rotateX(90deg)',4:'rotateX(-90deg)'};
+  $('#dice').innerHTML=[0,1].map(d=>`<div class="dwrap"><div class="tilt"><div class="cube" id="cube${d}">${[1,2,3,4,5,6].map(n=>
+    `<div class="face" style="transform:${rot[n]} translateZ(calc(var(--d)/2))">${Array.from({length:9},(_,x)=>faceMap[n].includes(x)?'<i></i>':'<span></span>').join('')}</div>`).join('')}</div></div></div>`).join('');
+  layoutBoard();
+}
+/* البطاقة والنرد في وسط المعين */
+function layoutBoard(){
+  const area=$('#boardArea'); if(!S||!area.clientWidth) return;
+  const k=N/4+1, vw=k*TW+36, vh=k*TH+82;
+  const scale=Math.min(area.clientWidth/vw,area.clientHeight/vh);
+  const top=(area.clientHeight-vh*scale)/2, mid=top+(52+k*TH/2-TH/2)*scale;
+  const card=$('#card'), h=card.offsetHeight, die=$('#dice').offsetHeight||40;
+  const y=Math.max(2,Math.min(area.clientHeight-h-die-10,mid-(h+die+8)/2));
+  card.style.setProperty('--ct',y+'px');
+  $('#dice').style.setProperty('--dt',(h?y+h+die/2+8:mid)+'px');
+}
+function refit(){
+  if(!S||!$('#tile0')) return;
+  if(Math.abs(bestTH()-TH)>3){ buildBoard(); renderTiles(); placeTokens(); setDice(S.dice,false); }
+  layoutBoard();
+}
+function placeTokens(override){
+  if(!$('#tok0')) return;
+  const posOf=p=>override&&override.id===p.id?override.pos:p.pos;
+  document.querySelectorAll('.tile.here').forEach(e=>e.classList.remove('here'));
+  const off=[[-22,-4],[22,-4],[-12,12],[12,12]];
+  S.players.forEach(p=>{
+    const el=$('#tok'+p.id); if(!el) return;
+    el.style.display=p.bankrupt?'none':'';
+    const active=p.id===S.turn&&!S.over;
+    const [x,y]=center(posOf(p)), [ox,oy]=active?[0,6]:off[p.id];
+    el.style.transform=`translate(${x+ox}px,${y+oy}px) scale(${active?1.15:.7})`;
+    el.classList.toggle('on',active);
+    el.querySelector('.ring').setAttribute('opacity',active?1:0);
+    if(active) el.parentNode.appendChild(el);
+  });
+  $('#tile'+posOf(cur()))?.classList.add('here');
+}
+
+/* =====================================================================
+   العرض
+===================================================================== */
+const TILE_COLORS={house:'#e4604a',apartment:'#4a7fe0',shop:'#1ea67a',land:'#c49a35',gift:'#9b45c9',loss:'#c2374f',event:'#f0941d',street:'#66727f',start:'#d9a535'};
+function renderTiles(){
+  TILES.forEach(t=>{
+    const el=$('#tile'+t.i); if(!el) return;
+    const st=S.props[t.i], owner=st.o===null?null:S.players[st.o];
+    const key=`${st.o}-${st.l}`;
+    if(el.dataset.key===key) return;
+    el.dataset.key=key;
+    const [x,y]=center(t.i), c=TILE_COLORS[t.type];
+    let h=`<polygon class="base" points="${diamond(x,y,TW,TH)}" fill="${owner?owner.color:isProp(t.i)?'#eaf3e4':c}"/>
+      <polygon points="${diamond(x,y,TW*.78,TH*.78)}" fill="${isProp(t.i)?'#f4f8ec':'#fff3'}"/>`;
+    if(isProp(t.i)){
+      h+=`<path d="M${x-TW*.39} ${y}L${x} ${y+TH*.39}L${x+TW*.39} ${y}" fill="none" stroke="${c}" stroke-width="7"/>`+
+        buildingSVG(t.type,st.l).replace('<svg class="b"',`<svg x="${x-32}" y="${y-47}" width="64" height="64"`);
+    } else {
+      h+=`<use href="#i-${t.type}" x="${x-19}" y="${y-19}" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    el.innerHTML=h;
+  });
+}
+function renderPlayers(){
+  const box=$('#players');
+  const oldFloats=[...box.querySelectorAll('.float')].map(f=>({id:f.parentElement.dataset.id,f}));
+  box.innerHTML=S.players.map(p=>{
+    const on=p.id===S.turn&&!S.over;
+    return `<div class="pl ${on?'on':''} ${p.bankrupt?'out':''}" style="--c:${p.color}" data-id="${p.id}">
+    <span class="av">${icon(p.ai?'bot':'user')}</span><div class="inf">
+    <div class="nm">${esc(p.name)}</div><span class="cash">${p.bankrupt?'مفلس':M(p.money)}</span>
+    <div class="meta">${icon('house')} ${owned(p.id).length}</div></div>${on?`<span class="turnpill">دور ${esc(p.name)}</span>`:''}</div>`;
+  }).join('');
+  oldFloats.forEach(({id,f})=>box.querySelector(`[data-id="${id}"]`)?.appendChild(f));
+  S.players.forEach(p=>{
+    const before=shownMoney[p.id];
+    if(before!==undefined&&before!==p.money){
+      const d=p.money-before, f=document.createElement('bdi');
+      f.className='float'; f.dir='ltr'; f.textContent=(d>0?'+':'-')+fmt(Math.abs(d));
+      f.style.color=d>0?'var(--good)':'var(--bad)';
+      SOUND.play(d>0?'coin':'pay');
+      box.querySelector(`[data-id="${p.id}"]`).appendChild(f);
+      setTimeout(()=>f.remove(),1500);
+    }
+    shownMoney[p.id]=p.money;
+  });
+}
+function renderHand(){
+  const p=cur();
+  $('#hand').innerHTML=p.ai?'':p.cards.map((key,k)=>{
+    const c=GAME_CONFIG.specialCards[key], r=GAME_CONFIG.rarities[c.rarity];
+    return `<button class="mini" data-slot="${k}" style="--a:${r.a};--b:${r.b}">${icon(c.icon)}${c.name}</button>`;
+  }).join('');
+  document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>showCardInfo(+b.dataset.slot));
+}
+function renderClock(){
+  const e=$('#clock'); if(!S) return;
+  const t=Math.max(0,S.timeLeft);
+  e.innerHTML=t?`<bdi dir="ltr">${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</bdi>`:'الدور الأخير';
+  e.classList.toggle('low',t<=30);
+}
+/* لوحة الأزرار السفلية: مكان القرار الوحيد */
+function setPanel({main,second,chips,pill},onAct){
+  const btn=(b,cls,id)=>b?`<button class="btn ${cls}" data-act="${b.act}" id="${id}" ${b.off?'disabled':''}>${b.icon?icon(b.icon):''}<span>${b.label}</span></button>`:'';
+  const panel=$('#panel');
+  panel.innerHTML=btn(main,'gold','mainBtn')+(chips?`<div class="chips">${chips}</div>`:btn(second,'second','secondBtn'))+
+    `<div id="pill">${pill||`الرصيد: ${M(cur().money)}`}</div>`;
+  panel.onclick=e=>{ const b=e.target.closest('[data-act]'); if(b&&!b.disabled&&onAct) onAct(b.dataset.act); };
+}
+function setCard(html){ $('#card').innerHTML=html; layoutBoard(); }
+function tileCard(i,extra='',level){
+  const t=TILES[i];
+  setCard(`<div class="art">${isProp(i)?buildingSVG(t.type,level===undefined?S.props[i].l:level):icon(t.type)}</div><h3>${t.name}</h3>${extra}`);
+}
+function render(){
+  if(!S) return;
+  renderTiles(); renderPlayers(); renderHand(); renderClock(); placeTokens();
+  const p=cur();
+  if(S.over) return;
+  if(S.pending?.type==='summary') return renderSummary();
+  if(busy||S.pending) return;
+  setCard('');
+  if(p.ai) return setPanel({main:{act:'x',label:`${esc(p.name)} يفكر...`,icon:'bot',off:true},second:{act:'y',label:'انتظر',off:true}});
+  const blocked=drawBlocked();
+  setPanel({main:{act:'roll',label:'رمي النرد',icon:'dice'},second:{act:'draw',label:blocked?'ارمِ النرد هذه المرة':'سحب بطاقة',icon:'card',off:blocked}},
+    a=>a==='roll'?actionRoll():a==='draw'&&actionDraw());
+}
+function nextPlayer(){
+  let n=S.turn;
+  do{ n=(n+1)%S.players.length; }while(S.players[n].bankrupt);
+  return S.players[n];
+}
+function renderSummary(){
+  const p=cur(), q=nextPlayer();
+  const lines=(S.recap||[]).filter(x=>!x.includes(' رمى النرد')&&!x.includes(' وصل إلى ')&&!x.startsWith('بدأت'))
+    .map(x=>x.startsWith(p.name)?x.slice(p.name.length).replace(/^:?\s*/,''):x);
+  const line=lines[lines.length-1]||'';
+  if(S.lastDice||S.flags.rolled) tileCard(p.pos,line?`<p>${rich(line)}</p>`:'');
+  else setCard(`<div class="art">${icon('card')}</div><p>${rich(line)}</p>`);
+  setPanel({main:{act:'next',label:`التالي: ${esc(q.name)}`,icon:'next'},second:null},()=>actionNext());
+}
+function viewSummary(){ lockUntil=Date.now()+450; render(); }
+function actionNext(){
+  if(!S||S.over||S.pending?.type!=='summary'||Date.now()<lockUntil) return;
+  endTurn();
+}
+let toastTimer;
+function toast(text,color){
+  const t=$('#toast'); t.innerHTML=rich(text); t.style.setProperty('--c',color||'var(--gold)');
+  t.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1300);
+}
+function flashTile(i){ const e=$('#tile'+i); if(e&&e.animate) e.animate([{opacity:1},{opacity:.35},{opacity:1}],{duration:500,iterations:2}); }
+
+/* =====================================================================
+   النوافذ
+===================================================================== */
+function openOverlay(id,html,onAct){
+  const o=$(id); o.innerHTML=html; o.classList.add('show');
+  o.onclick=e=>{ const b=e.target.closest('[data-act]'); if(b&&!b.disabled&&onAct) onAct(b.dataset.act,b); };
+}
+function closeOverlay(id){ const o=$(id); o.classList.remove('show'); o.innerHTML=''; o.onclick=null; }
+const openModal=(h,f)=>openOverlay('#modal',`<div class="box">${h}</div>`,f);
+const closeModal=()=>closeOverlay('#modal');
+const openSheet=(h,f)=>openOverlay('#sheet',`<div class="box">${h}</div>`,(a,b)=>a==='close'?closeSheet():f&&f(a,b));
+const closeSheet=()=>closeOverlay('#sheet');
+
+function hero(i,level){
+  const t=TILES[i];
+  return `<div class="hero t-${t.type}">${isProp(i)?buildingSVG(t.type,level===undefined?S.props[i].l:level):icon(t.type)}</div>`;
+}
+
+/* =====================================================================
+   تسلسل الدور
+===================================================================== */
+function actionRoll(){ if(canAct()) doRoll(); }
+function doRoll(){
+  S.flags.rolled=true; cur().draws=0;
+  startDiceMove();
+}
+function startDiceMove(){
+  const d=[1+rand(6),1+rand(6)];
+  S.dice=d; S.lastDice=d;
+  log(`${cur().name} رمى النرد: ${d[0]} و ${d[1]}، المجموع ${d[0]+d[1]}`);
+  S.pending={type:'move',dice:d,steps:d[0]+d[1],dir:1,bonus:true};
+  save(); runPending();
+}
+function setDice(d,spin){
+  const base={1:[0,0],6:[0,180],2:[0,-90],5:[0,90],3:[-90,0],4:[90,0]};
+  d.forEach((v,k)=>{
+    const c=$('#cube'+k); if(!c) return;
+    let n=+(c.dataset.n||0); if(spin) n++; c.dataset.n=n;
+    const [x,y]=base[v];
+    c.style.setProperty('--spd',GAME_CONFIG.animationSpeed);
+    c.style.transform=`rotateX(${x+720*n}deg) rotateY(${y+(k?-720:720)*n}deg)`;
+  });
+}
+async function doMove(p){
+  const e=epoch, pl=cur();
+  busy=true; render(); setCard(''); $('#hand').innerHTML='';
+  const hold=label=>setPanel({main:{act:'x',label,icon:'dice',off:true},second:{act:'y',label:TILES[pl.pos].name,off:true}});
+  if(p.dice){
+    hold('النرد يدور'); SOUND.play('dice'); setDice(p.dice,true);
+    await sleep(1000); if(e!==epoch) return;
+  }
+  hold(p.dice?`${p.dice[0]} + ${p.dice[1]} = ${p.steps}`:`${p.steps} خطوات`);
+  let pos=pl.pos;
+  for(let k=0;k<p.steps;k++){
+    pos=(pos+p.dir+N)%N;
+    placeTokens({id:pl.id,pos});
+    SOUND.play('step');
+    await sleep(260); if(e!==epoch) return;
+  }
+  SOUND.play('land'); flashTile(pos);
+  tileCard(pos);
+  await sleep(900); if(e!==epoch) return;
+  const passed=p.bonus&&p.dir>0&&pl.pos+p.steps>=N;
+  pl.pos=pos; busy=false; S.pending=null;
+  if(passed){ pl.money+=GAME_CONFIG.passStartBonus; log(`${pl.name} مرّ بساحة البداية وربح ${fmt(GAME_CONFIG.passStartBonus)}`); }
+  log(`${pl.name} وصل إلى ${TILES[pos].name}`);
+  resolveTile();
+}
+function setPending(p){ S.pending=p; save(); render(); runPending(); }
+const endSoon = () => setPending({type:'end'});
+
+function resolveTile(){
+  const pl=cur(), i=pl.pos, t=TILES[i];
+  if(isProp(i)){
+    const st=S.props[i];
+    if(st.o===null) return setPending({type:'buy',tile:i});
+    if(st.o!==pl.id) return setPending({type:'rent',tile:i});
+    if(st.l<3) return setPending({type:'manage',tile:i});
+    log(t.name+' ملكك وهو في أعلى مستوى'); return endSoon();
+  }
+  if(t.type==='gift'){
+    const g=GAME_CONFIG.gifts[rand(GAME_CONFIG.gifts.length)];
+    let text=g.text;
+    if(g.money){ pl.money+=g.money; text+=`، ربحت ${fmt(g.money)}`; }
+    else text+=': '+giveCard(pl);
+    log(`${pl.name}: ${text}`);
+    return setPending({type:'notice',tile:i,title:'هدية',text});
+  }
+  if(t.type==='loss'){
+    const l=GAME_CONFIG.losses[rand(GAME_CONFIG.losses.length)];
+    return fee(l.money,'خسارة',`${l.text}، عليك ${fmt(l.money)}`,i);
+  }
+  if(t.type==='event') return runEvent(i);
+  log(t.type==='start'?'استراحة في ساحة البداية':'نزهة هادئة في '+t.name+'، لا شيء يُدفع');
+  endSoon();
+}
+function giveCard(pl){
+  const key=drawSpecialKey(), c=GAME_CONFIG.specialCards[key];
+  if(pl.cards.length>=GAME_CONFIG.maxSlots) return `خاناتك ممتلئة، لم تُحفظ بطاقة ${c.name}`;
+  pl.cards.push(key); return `حصلت على بطاقة ${c.name}`;
+}
+function fee(amount,title,text,tile){
+  const pl=cur();
+  log(`${pl.name}: ${text}`);
+  if(pl.money>=amount){ pl.money-=amount; return setPending({type:'notice',tile,title,text}); }
+  setPending({type:'debt',amount,payees:[{to:null,amt:amount}],reason:text});
+}
+function runEvent(i){
+  const pl=cur(), ev=GAME_CONFIG.events[rand(GAME_CONFIG.events.length)];
+  let text=ev.text, move=null;
+  if(ev.kind==='money') pl.money+=ev.value;
+  if(ev.kind==='card') text=giveCard(pl);
+  if(ev.kind==='collect'){
+    let sum=0;
+    alive().filter(q=>q.id!==pl.id).forEach(q=>{ const x=Math.min(q.money,ev.value); q.money-=x; sum+=x; });
+    pl.money+=sum; text+=`، المجموع ${fmt(sum)}`;
+  }
+  if(ev.kind==='walk') move={steps:ev.steps,dir:ev.dir,bonus:true};
+  if(ev.kind==='home') move={steps:N-i,dir:1,bonus:true};
+  if(ev.kind==='maintain'){
+    const list=owned(pl.id), amount=list.reduce((s,k)=>s+40+60*S.props[k].l,0);
+    if(amount) return fee(amount,ev.title,`${text}، المجموع ${fmt(amount)}`,i);
+    text='صيانة عامة، لا تملك عقارات فلا تدفع شيئاً';
+  }
+  log(`${pl.name}: ${ev.title}، ${text}`);
+  setPending({type:'notice',tile:i,title:ev.title,text,move});
+}
+
+function actionDraw(){ if(canAct()&&!drawBlocked()) doDraw(); }
+function doDraw(){
+  const pl=cur(); pl.draws++; S.lastDice=null;
+  let p;
+  if(Math.random()<GAME_CONFIG.drawSpecialChance){
+    const key=drawSpecialKey(), stored=pl.cards.length<GAME_CONFIG.maxSlots;
+    if(stored) pl.cards.push(key);
+    p={type:'card',kind:'special',key,stored};
+    log(stored?`${pl.name} سحب بطاقة ${GAME_CONFIG.specialCards[key].name}`:`${pl.name} سحب ${GAME_CONFIG.specialCards[key].name} وخاناته ممتلئة`);
+  } else {
+    const small=pl.cool>0;
+    const value=weighted(GAME_CONFIG.moneyCards.filter(c=>!small||c.value<=200)).value;
+    pl.cool=value>=GAME_CONFIG.bigDraw?3:Math.max(0,(pl.cool||0)-1);
+    pl.money+=value; pl.stats.best=Math.max(pl.stats.best,value);
+    p={type:'card',kind:'money',value};
+    log(`${pl.name} سحب بطاقة أموال بقيمة ${fmt(value)}`);
+  }
+  setPending(p);
+}
+
+/* انتهاء تنفيذ المربع */
+function finish(){
+  S.pending=null;
+  if(alive().length<=1||alive().every(p=>p.ai)) return gameOver();
+  const pl=cur();
+  if(!pl.bankrupt&&S.flags.rolled&&!S.flags.retry&&pl.cards.includes('retry')) return setPending({type:'retry'});
+  setPending({type:'summary'});
+}
+function endTurn(){
+  if(S.timeLeft<=0) return gameOver();
+  let n=S.turn;
+  do{ n=(n+1)%S.players.length; if(n===0) S.round++; }while(S.players[n].bankrupt);
+  S.turn=n; S.turns++; S.flags={rolled:false,retry:false}; S.pending=null;
+  S.recap=[]; S.turnMoney=cur().money; S.lastDice=null;
+  S.partners=S.partners.filter(x=>{
+    if(x.holder!==n) return true;
+    x.left--;
+    if(x.left>0) return true;
+    log(`انتهت شراكة ${S.players[n].name} في ${TILES[x.tile].name}`); return false;
+  });
+  save(); lockUntil=Date.now()+350; render();
+  toast('دور '+cur().name,cur().color);
+  SOUND.play('turn'); maybeAI();
+}
+
+/* =====================================================================
+   النوافذ المرتبطة بالحالة (تُستعاد بعد إعادة التحميل)
+===================================================================== */
+async function runPending(){
+  if(!S) return;
+  if(S.over) return showResults();
+  const p=S.pending;
+  if(!p) return render();
+  setPanel({main:{act:'x',label:'لحظة...',off:true},second:{act:'y',label:'انتظر',off:true}});
+  const views={move:doMove,buy:viewBuy,rent:viewRent,manage:viewManage,notice:viewNotice,card:viewCard,debt:viewDebt,retry:viewRetry,end:viewEnd,summary:viewSummary};
+  if(!views[p.type]) return finish();
+  if(cur().ai&&!['move','end','summary'].includes(p.type)) return aiPending(p);
+  views[p.type](p);
+}
+async function viewEnd(p){
+  const e=epoch;
+  await sleep(850);
+  if(e!==epoch||S.pending!==p) return;
+  finish();
+}
+async function viewNotice(p){
+  if(!p.move) return finish();
+  const e=epoch;
+  busy=true;
+  tileCard(p.tile,`<p>${rich(p.text)}</p>`);
+  await sleep(1500); if(e!==epoch||S.pending!==p) return;
+  busy=false; setPending({type:'move',dice:null,...p.move});
+}
+function buyProp(i){
+  const t=TILES[i], pl=cur();
+  if(S.props[i].o!==null||pl.money<t.price) return false;
+  pl.money-=t.price; S.props[i]={o:pl.id,l:0}; pl.stats.bought++;
+  log(`${pl.name} اشترى ${t.name} بمبلغ ${fmt(t.price)}`); flashTile(i);
+  return true;
+}
+function upgradeProp(i){
+  const t=TILES[i], pl=cur();
+  if(S.props[i].o!==pl.id||S.props[i].l>=3||pl.money<t.upgrade) return false;
+  pl.money-=t.upgrade; S.props[i].l++;
+  log(`${pl.name} طوّر ${t.name} إلى المستوى ${S.props[i].l}`); flashTile(i);
+  return true;
+}
+function viewBuy(p){
+  const i=p.tile, t=TILES[i], pl=cur(), can=pl.money>=t.price;
+  tileCard(i,`<span class="price">${M(t.price)}</span><p>${can?'الإيجار '+M(rentOf(i)):'رصيدك لا يكفي'}</p>`);
+  setPanel({main:{act:'buy',label:`شراء العقار (${M(t.price)})`,icon:'house',off:!can},second:{act:'skip',label:'تخطي',icon:'next'},
+    pill:can?`الرصيد المتبقي: ${M(pl.money-t.price)}`:''},act=>{
+    if(S.pending!==p) return;
+    if(!(act==='buy'&&buyProp(i))) log(`${pl.name} تجاوز ${t.name}`);
+    finish();
+  });
+}
+function viewManage(p){
+  const i=p.tile, t=TILES[i], pl=cur(), l=S.props[i].l, can=pl.money>=t.upgrade;
+  tileCard(i,`<span class="price">${M(t.upgrade)}</span><p>الإيجار ${M(rentOf(i))} يصبح ${M(rentAt(i,l+1))}</p>`,l+1);
+  setPanel({main:{act:'up',label:`تطوير (${M(t.upgrade)})`,icon:'up',off:!can},second:{act:'skip',label:'تخطي',icon:'next'},
+    pill:can?`الرصيد المتبقي: ${M(pl.money-t.upgrade)}`:''},act=>{
+    if(S.pending!==p) return;
+    if(!(act==='up'&&upgradeProp(i))) log(`${pl.name} لم يطوّر ${t.name}`);
+    finish();
+  });
+}
+function calcRent(i,choice){
+  const base=rentOf(i), owner=S.props[i].o, payer=S.turn;
+  let due=base;
+  const card=GAME_CONFIG.specialCards[choice];
+  if(card&&card.percent) due=Math.round(base*(1-card.percent/100));
+  if(choice==='protect'||choice==='rescue') due=0;
+  let part=partnerOn(i);
+  if(!part&&choice==='partner') part={holder:payer};
+  if(!part) return {base,pay:due,payees:[{to:owner,amt:due}],part:null};
+  const half=Math.floor(due*GAME_CONFIG.partnershipShare), rest=due-half;
+  if(part.holder===payer) return {base,pay:rest,payees:[{to:owner,amt:rest}],part};
+  return {base,pay:due,payees:[{to:owner,amt:rest},{to:part.holder,amt:half}],part};
+}
+function rescueTarget(from){
+  for(let k=1;k<N;k++){ const i=(from+k)%N; if(isProp(i)&&S.props[i].o===null) return {i,k}; }
+  for(let k=1;k<N;k++){ const i=(from+k)%N; if(TILES[i].type==='street') return {i,k}; }
+  return null;
+}
+function viewRent(p){
+  const i=p.tile, pl=cur();
+  if(S.props[i].o===null||S.props[i].o===pl.id) return finish();
+  const owner=S.players[S.props[i].o];
+  const usable=[...new Set(pl.cards)].filter(k=>k!=='retry'&&(k!=='partner'||!partnerOn(i))&&(k!=='rescue'||!!rescueTarget(i)));
+  let choice='';
+  const draw=()=>{
+    const r=calcRent(i,choice);
+    tileCard(i,`<span class="price">${M(r.pay)}</span><p>إيجار إلى ${esc(owner.name)}</p>`);
+    setPanel({main:{act:'pay',label:choice==='rescue'?'انجُ وانتقل':r.pay?`ادفع (${M(r.pay)})`:'إعفاء',icon:choice?'protect':'coin'},
+      chips:usable.length?usable.map(k=>`<button data-act="pick:${k}" class="${choice===k?'sel':''}">${icon(GAME_CONFIG.specialCards[k].icon)}${GAME_CONFIG.specialCards[k].name}</button>`).join(''):null,
+      second:null},act=>{
+      if(S.pending!==p) return;
+      if(act.startsWith('pick:')){ const k=act.slice(5); choice=choice===k?'':k; return draw(); }
+      payRent(i,choice);
+    });
+  };
+  draw();
+}
+function payRent(i,choice){
+  const pl=cur(), t=TILES[i], r=calcRent(i,choice);
+  if(choice){
+    const k=pl.cards.indexOf(choice);
+    if(k<0) return runPending();
+    pl.cards.splice(k,1);
+    log(`${pl.name} استخدم بطاقة ${GAME_CONFIG.specialCards[choice].name}`);
+  }
+  if(choice==='rescue'){
+    const tgt=rescueTarget(i);
+    return setPending({type:'move',dice:null,steps:tgt.k,dir:1,bonus:false});
+  }
+  if(choice==='partner') S.partners.push({holder:pl.id,tile:i,left:GAME_CONFIG.partnershipRounds});
+  if(r.pay===0){ log(`${pl.name} أُعفي من إيجار ${t.name}`); return endSoon(); }
+  if(pl.money>=r.pay){
+    transfer(r.payees); pl.money-=r.pay; pl.stats.rentOut+=r.pay;
+    log(`${pl.name} دفع ${fmt(r.pay)} إيجار ${t.name} إلى ${S.players[S.props[i].o].name}`);
+    return endSoon();
+  }
+  setPending({type:'debt',amount:r.pay,payees:r.payees,reason:'إيجار '+t.name,rent:true});
+}
+function transfer(payees,ratio=1,rent=true){
+  payees.forEach(x=>{
+    if(x.to===null) return;
+    const q=S.players[x.to], v=Math.floor(x.amt*ratio);
+    q.money+=v; if(rent) q.stats.rentIn+=v;
+  });
+}
+function viewDebt(p){
+  const pl=cur(), list=owned(pl.id), total=list.reduce((s,i)=>s+sellValue(i),0);
+  const enough=pl.money>=p.amount, possible=pl.money+total>=p.amount;
+  openModal(`<h2>${possible?'تسوية الدين':'لا يمكن سداد الدين'}</h2><p>${rich(p.reason)}</p>
+    <div class="stats"><div><small>المطلوب</small><b>${M(p.amount)}</b></div><div><small>رصيدك</small><b>${M(pl.money)}</b></div><div><small>قيمة البيع</small><b>${M(total)}</b></div></div>
+    ${possible&&!enough?`<p>بع عقاراتك للبنك بنسبة ${Math.round(GAME_CONFIG.sellRate*100)}% حتى يكفي رصيدك</p><div class="opts">${list.map(i=>
+      `<button class="opt" data-act="sell:${i}">${icon(TILES[i].type)}<span>${TILES[i].name}<small>المستوى ${S.props[i].l}</small></span>بيع ${M(sellValue(i))}</button>`).join('')}</div>`:''}
+    <div class="row">${possible?`<button class="btn green" data-act="pay" ${enough?'':'disabled'}>سدّد الدين</button>`:'<button class="btn red" data-act="broke">إعلان الإفلاس</button>'}</div>`,act=>{
+    if(S.pending!==p) return;
+    if(act.startsWith('sell:')){
+      const i=+act.slice(5);
+      if(S.props[i].o!==pl.id||pl.money>=p.amount) return;
+      sellProp(i); viewDebt(p);
+    } else if(act==='pay'&&pl.money>=p.amount){
+      closeModal(); payDebt(p);
+    } else if(act==='broke'&&!possible){
+      closeModal(); declareBankrupt(p);
+    }
+  });
+}
+function sellProp(i){
+  const pl=cur(), v=sellValue(i);
+  pl.money+=v; S.props[i]={o:null,l:0}; S.partners=S.partners.filter(x=>x.tile!==i);
+  log(`${pl.name} باع ${TILES[i].name} للبنك بمبلغ ${fmt(v)}`);
+  save(); render();
+}
+function payDebt(p){
+  const pl=cur();
+  pl.money-=p.amount; transfer(p.payees,1,!!p.rent);
+  if(p.rent) pl.stats.rentOut+=p.amount;
+  log(`${pl.name} سدّد ${fmt(p.amount)}`);
+  finish();
+}
+function declareBankrupt(p){
+  const pl=cur(), list=owned(pl.id);
+  const raised=pl.money+list.reduce((s,i)=>s+sellValue(i),0);
+  transfer(p.payees,Math.min(1,raised/p.amount),!!p.rent);
+  list.forEach(i=>S.props[i]={o:null,l:0});
+  S.partners=S.partners.filter(x=>x.holder!==pl.id&&!list.includes(x.tile));
+  pl.money=0; pl.cards=[]; pl.bankrupt=true; pl.stats.outRound=S.round;
+  S.out.push(pl.id);
+  log(`أفلس ${pl.name} وعادت عقاراته إلى السوق`);
+  toast('أفلس '+pl.name,'var(--bad)');
+  S.pending={type:'end'}; save(); render(); runPending();
+}
+function viewRetry(p){
+  tileCard(cur().pos,'<p>لديك بطاقة إعادة الحظ</p>');
+  setPanel({main:{act:'use',label:'ارمِ مجدداً',icon:'retry'},second:{act:'no',label:'إنهاء الدور',icon:'next'}},act=>{
+    if(S.pending!==p) return;
+    if(act==='use') useRetry(); else setPending({type:'summary'});
+  });
+}
+function useRetry(){
+  const pl=cur(), k=pl.cards.indexOf('retry');
+  if(k<0) return setPending({type:'summary'});
+  pl.cards.splice(k,1); S.flags.retry=true;
+  log(`${pl.name} استخدم إعادة الحظ`);
+  startDiceMove();
+}
+function viewCard(p){
+  let face, legendary=false, note;
+  if(p.kind==='money'){
+    legendary=p.value===6700||p.value===8100;
+    const c=legendary?['#ffd75a','#a8520a']:p.value>=3000?['#d24fbf','#4a1c86']:p.value>=1500?['#3d86e8','#1c2f7a']:['#23b47d','#0b5540'];
+    face=`<div class="cf" style="--a:${c[0]};--b:${c[1]}">${icon(legendary?'crown':'coin')}<div class="big">${M(p.value)}</div><b>بطاقة أموال</b></div>`;
+    note='أُضيف المبلغ إلى رصيدك';
+  } else {
+    const c=GAME_CONFIG.specialCards[p.key], r=GAME_CONFIG.rarities[c.rarity];
+    face=`<div class="cf" style="--a:${r.a};--b:${r.b}">${icon(c.icon)}<b>${c.name}</b><span class="tag">${r.name}</span><small>${rich(c.desc)}</small></div>`;
+    note=p.stored?'حُفظت البطاقة في خاناتك':'خاناتك الثلاث ممتلئة، لم تُحفظ البطاقة';
+  }
+  openOverlay('#modal',`${legendary?'<div class="rays"></div>':''}<div class="stage ${legendary?'shake':''}">
+    ${legendary?'<div class="legend-title">ضربة أسطورية</div>':''}
+    <div class="flip"><div class="flipin">${face}<div class="cb">${icon('crown')}</div></div></div>
+    <p style="margin-bottom:10px">${note}</p><button class="btn gold" data-act="ok" style="width:100%">متابعة</button></div>`,()=>{
+    if(S.pending!==p) return;
+    closeModal(); stopFx(); finish();
+  });
+  SOUND.play(legendary?'win':'card');
+  const e=epoch;
+  if(p.kind==='money') setTimeout(()=>{ if(e===epoch&&S.pending===p) burst(legendary?320:p.value>=2000?110:40,legendary); },900*GAME_CONFIG.animationSpeed);
+}
+
+/* =====================================================================
+   الذكاء الاصطناعي (مستوى متوسط: يخطئ أحياناً ويحتفظ ببعض المال)
+===================================================================== */
+let aiTimer=0;
+const sheetOpen=()=>$('#sheet').classList.contains('show');
+const ODDS=[0,0,1,2,3,4,5,6,5,4,3,2,1].map(x=>x/36);
+/* الخطر المتوقع في الرمية القادمة */
+function threat(pl){
+  let expected=0, max=0;
+  for(let d=2;d<=12;d++){
+    const i=(pl.pos+d)%N;
+    if(!isProp(i)||S.props[i].o===null||S.props[i].o===pl.id) continue;
+    expected+=ODDS[d]*rentOf(i); max=Math.max(max,rentOf(i));
+  }
+  return {expected,max};
+}
+const reserveFor = pl => { const t=threat(pl); return Math.round(Math.min(t.max*.6,t.expected*2.500)+40); };
+function aiPartner(){
+  const pl=cur(), at=pl.cards.indexOf('partner');
+  if(at<0) return;
+  const best=TILES.map((t,i)=>i).filter(i=>isProp(i)&&S.props[i].o!==null&&S.props[i].o!==pl.id&&!partnerOn(i)&&rentOf(i)>=150)
+    .sort((a,b)=>rentOf(b)-rentOf(a))[0];
+  if(best===undefined) return;
+  pl.cards.splice(at,1);
+  S.partners.push({holder:pl.id,tile:best,left:GAME_CONFIG.partnershipRounds});
+  log(`${pl.name} أصبح شريكاً في ${TILES[best].name}`); render();
+}
+function maybeAI(){
+  clearTimeout(aiTimer);
+  if(!S||S.over||S.pending||!cur().ai) return;
+  const e=epoch, turn=S.turn;
+  aiTimer=setTimeout(()=>{
+    if(e!==epoch||!S||S.turn!==turn||S.pending||busy) return;
+    if(sheetOpen()) return maybeAI();
+    const pl=cur(); aiPartner();
+    const t=threat(pl);
+    const danger=t.expected>pl.money*.2||t.max>pl.money||pl.money<120;
+    if(!drawBlocked()&&danger) doDraw(); else doRoll();
+  },800*GAME_CONFIG.animationSpeed);
+}
+function aiRentChoice(i){
+  const pl=cur(), base=rentOf(i), has=k=>pl.cards.includes(k);
+  const heavy=base>pl.money||base>=pl.money*.3;
+  if(has('partner')&&!partnerOn(i)&&base>=120&&base*.5<=pl.money) return 'partner';
+  if(has('protect')&&(heavy||base>=250)) return 'protect';
+  if(has('rescue')&&rescueTarget(i)&&(heavy||base>=250)) return 'rescue';
+  const d=['disc60','disc40','disc20','disc10'].filter(has);
+  if(d.length&&(base>=100||base>pl.money)) return base>=250||heavy?d[0]:d[d.length-1];
+  if(base>pl.money&&has('protect')) return 'protect';
+  return '';
+}
+async function aiPending(p){
+  const e=epoch;
+  if(p.tile!==undefined&&p.type!=='notice') tileCard(p.tile,isProp(p.tile)?`<span class="price">${M(p.type==='buy'?TILES[p.tile].price:rentOf(p.tile))}</span>`:'');
+  await sleep(800);
+  if(e!==epoch||S.pending!==p) return;
+  if(sheetOpen()) return aiPending(p);
+  const pl=cur(), i=p.tile;
+  if(p.type==='buy'){
+    if(!(pl.money-TILES[i].price>=reserveFor(pl)&&buyProp(i))) log(`${pl.name} تجاوز ${TILES[i].name}`);
+    return finish();
+  }
+  if(p.type==='manage'){
+    if(!(pl.money-TILES[i].upgrade>=reserveFor(pl)&&upgradeProp(i))) log(`${pl.name} لم يطوّر ${TILES[i].name}`);
+    return finish();
+  }
+  if(p.type==='rent'){
+    if(S.props[i].o===null||S.props[i].o===pl.id) return finish();
+    return payRent(i,aiRentChoice(i));
+  }
+  if(p.type==='notice') return p.move?setPending({type:'move',dice:null,...p.move}):finish();
+  if(p.type==='card') return finish();
+  if(p.type==='debt'){
+    const list=owned(pl.id);
+    if(pl.money+list.reduce((a,k)=>a+sellValue(k),0)<p.amount) return declareBankrupt(p);
+    list.sort((a,b)=>rentOf(a)/sellValue(a)-rentOf(b)/sellValue(b));
+    while(pl.money<p.amount) sellProp(list.shift());
+    return payDebt(p);
+  }
+  if(p.type==='retry') return threat(pl).expected<pl.money*.15?useRetry():setPending({type:'summary'});
+}
+
+/* =====================================================================
+   المؤثرات
+===================================================================== */
+let parts=[], fxRaf=0;
+function burst(n,rain){
+  const cv=$('#fx'), W=cv.width=innerWidth, H=cv.height=innerHeight;
+  const cols=['#ffd75a','#fff1b8','#e8a62d','#ff7ab0','#6fe3ff'];
+  for(let k=0;k<n;k++){
+    const down=rain&&k%2, a=Math.random()*Math.PI*2, v=3+Math.random()*(rain?12:8);
+    parts.push({x:down?Math.random()*W:W/2, y:down?-Math.random()*H:H*.4, vx:down?(Math.random()-.5)*2:Math.cos(a)*v, vy:down?2+Math.random()*4:Math.sin(a)*v-4,
+      r:3+Math.random()*(rain?7:4), c:cols[rand(rain?5:3)], rot:Math.random()*6, coin:k%3!==0, life:rain?240:90});
+  }
+  if(!fxRaf) fxLoop();
+}
+function fxLoop(){
+  const cv=$('#fx'), g=cv.getContext('2d');
+  g.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life>0&&p.y<cv.height+30);
+  parts.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.18; p.vx*=.99; p.rot+=.15; p.life--;
+    g.save(); g.translate(p.x,p.y); g.globalAlpha=Math.min(1,p.life/40); g.fillStyle=p.c;
+    if(p.coin){ g.scale(Math.max(.15,Math.abs(Math.cos(p.rot))),1); g.beginPath(); g.arc(0,0,p.r,0,7); g.fill(); g.strokeStyle='#8a5a00'; g.lineWidth=1.5; g.stroke(); }
+    else { g.rotate(p.rot); g.fillRect(-p.r,-p.r/3,p.r*2,p.r*.7); }
+    g.restore();
+  });
+  if(parts.length) fxRaf=requestAnimationFrame(fxLoop); else { fxRaf=0; g.clearRect(0,0,cv.width,cv.height); }
+}
+function stopFx(){ parts=[]; }
+
+/* =====================================================================
+   أوراق المعلومات والقائمة
+===================================================================== */
+function showTileInfo(i){
+  if(!S) return;
+  const t=TILES[i];
+  let body;
+  if(isProp(i)){
+    const st=S.props[i], part=partnerOn(i);
+    body=`<span class="tag">${GAME_CONFIG.types[t.type].name}</span><h2>${t.name}</h2>
+      <p>${st.o===null?'غير مملوك':'المالك: '+esc(S.players[st.o].name)}${part?'، الشريك: '+esc(S.players[part.holder].name):''}</p>
+      <div class="stats"><div><small>السعر</small><b>${M(t.price)}</b></div><div><small>التطوير</small><b>${M(t.upgrade)}</b></div><div><small>المستوى</small><b>${st.l} / 3</b></div></div>
+      <div class="list">${GAME_CONFIG.levelMultipliers.map((m,l)=>`<div>${l===st.l?'<b>':''}إيجار المستوى ${l}: ${M(r10(t.rent*m))}${l===st.l?' (الحالي)</b>':''}</div>`).join('')}</div>`;
+  } else {
+    const d={gift:'مبلغ مالي أو بطاقة خاصة',loss:'رسوم تُدفع للبنك',street:'مربع آمن بلا تأثير',event:'حدث عشوائي يغيّر مجرى اللعب',start:`كل مرور يمنحك ${fmt(GAME_CONFIG.passStartBonus)}`};
+    body=`<h2>${t.name}</h2><p>${rich(d[t.type])}</p>`;
+  }
+  openSheet(`${hero(i)}${body}<div class="row"><button class="btn" data-act="close">إغلاق</button></div>`);
+}
+function showCardInfo(k){
+  if(!S) return;
+  const pl=cur(), key=pl.cards[k]; if(!key) return;
+  const c=GAME_CONFIG.specialCards[key], r=GAME_CONFIG.rarities[c.rarity];
+  const targets=key==='partner'?S.props.map((s,i)=>i).filter(i=>isProp(i)&&S.props[i].o!==null&&S.props[i].o!==pl.id&&!partnerOn(i)):[];
+  const when={partner:'فعّلها الآن على عقار منافس، أو من نافذة الإيجار عند الوقوف عليه',retry:'تُعرض عليك تلقائياً بعد تنفيذ رميتك',rescue:'تُعرض عليك عند الوقوف على عقار منافس'}[key]||'تُعرض عليك عند دفع الإيجار';
+  openSheet(`<div class="hero" style="--t1:${r.a};--t2:${r.b};--tc:#fff">${icon(c.icon)}</div><span class="tag">${r.name}</span><h2>${c.name}</h2>
+    <p>${rich(c.desc)}</p><p>${when}</p>
+    ${key==='partner'?(targets.length?`<div class="opts">${targets.map(i=>`<button class="opt" data-act="p:${i}" ${canAct()?'':'disabled'}>${icon(TILES[i].type)}<span>${TILES[i].name}<small>ملك ${esc(S.players[S.props[i].o].name)}</small></span>${M(rentOf(i))}</button>`).join('')}</div>`:'<p>لا يوجد عقار منافس متاح للشراكة بعد</p>'):''}
+    <div class="row"><button class="btn" data-act="close">إغلاق</button></div>`,act=>{
+    if(!act.startsWith('p:')||!canAct()||cur()!==pl) return;
+    const i=+act.slice(2), at=pl.cards.indexOf('partner');
+    if(at<0||partnerOn(i)||S.props[i].o===null||S.props[i].o===pl.id) return;
+    pl.cards.splice(at,1);
+    S.partners.push({holder:pl.id,tile:i,left:GAME_CONFIG.partnershipRounds});
+    log(`${pl.name} أصبح شريكاً في ${TILES[i].name}`);
+    closeSheet(); save(); render(); flashTile(i);
+  });
+}
+function showLog(){ // سجل مختصر
+  if(!S) return;
+  openSheet(`<h2>سجل الأحداث</h2><div class="list">${S.log.map(t=>`<div>${rich(t)}</div>`).join('')}</div><div class="row"><button class="btn" data-act="close">إغلاق</button></div>`);
+}
+function showMenu(){
+  openSheet(`<h2>القائمة</h2><p>الجولة ${S.round}، والحفظ تلقائي</p><div class="col">
+    <button class="btn gold" data-act="close">متابعة اللعب</button>
+    <button class="btn" data-act="help">القوانين</button>
+    <button class="btn" data-act="log">سجل الأحداث</button>
+    <button class="btn" data-act="settings">الإعدادات والصوت</button>
+    <button class="btn" data-act="home">الصفحة الرئيسية (مع الحفظ)</button>
+    <button class="btn violet" data-act="again">مباراة جديدة بنفس اللاعبين</button>
+    <button class="btn red" data-act="reset">تصفير كامل</button></div>`,act=>{
+    if(act==='help') showHelp();
+    if(act==='log') showLog();
+    if(act==='settings') showSettings();
+    if(act==='home'){ save(); leaveGame(); }
+    if(act==='again') confirmSheet('تبدأ مباراة جديدة وتُمسح الحالية','ابدأ من جديد',()=>newGame(S.players.slice().sort((a,b)=>a.id-b.id).map(p=>({name:p.name,color:p.color,ai:p.ai})),S.mode));
+    if(act==='reset') confirmSheet('سيُمسح الحفظ وتعود إلى شاشة الإعداد','امسح الحفظ',resetAll);
+  });
+}
+function confirmSheet(text,yes,fn){
+  openSheet(`<h2>هل أنت متأكد؟</h2><p>${text}</p><div class="row"><button class="btn red" data-act="yes">${yes}</button><button class="btn" data-act="close">إلغاء</button></div>`,a=>{ if(a==='yes'){ closeSheet(); fn(); } });
+}
+const RULES=()=>[
+  ['dice','في دورك: ارمِ النرد أو اسحب بطاقة'],
+  ['card','لا تسحب أكثر من مرتين متتاليتين'],
+  ['house','اشترِ العقار الفارغ، وطوّره حين تعود إليه'],
+  ['coin','من يقف على عقارك يدفع لك الإيجار'],
+  ['protect','تحفظ 3 بطاقات خاصة وتستخدمها وقت الدفع'],
+  ['start',`المرور بالبداية يمنحك ${fmt(GAME_CONFIG.passStartBonus)}`],
+  ['loss','إن لم يكفِ رصيدك تبيع عقاراتك، أو تفلس'],
+  ['crown','عند انتهاء الوقت يفوز الأغنى: المال مع قيمة العقارات']
+];
+const rulesHTML=()=>`<div class="list">${RULES().map(([i,t])=>`<div>${icon(i)}${rich(t)}</div>`).join('')}</div>`;
+function showHelp(){
+  openSheet(`<h2>القوانين</h2>${rulesHTML()}<div class="row"><button class="btn gold" data-act="close">فهمت</button></div>`);
+}
+function resetAll(){ clearSave(); leaveGame(); }
+function leaveGame(){
+  epoch++; busy=false; S=null; shownMoney={}; clearTimeout(aiTimer); stopFx(); closeModal(); closeSheet();
+  ['#board','#players','#hand','#panel','#card','#dice','#clock'].forEach(x=>$(x).innerHTML='');
+  showSetup();
+}
+function showSettings(){
+  const draw=()=>{
+    const onoff=k=>`<button data-act="t:${k}" class="${SET[k]?'sel':''}" aria-pressed="${SET[k]}">${SET[k]?'تعمل':'متوقفة'}</button>`;
+    openSheet(`<h2>الإعدادات</h2>
+      <div class="setting"><span>الموسيقى الهادئة</span>${onoff('music')}</div>
+      <div class="setting"><span>المؤثرات الصوتية</span>${onoff('sfx')}</div>
+      <div class="setting"><span>صوت الموسيقى</span><input type="range" id="vol" min="0" max="1" step="0.05" value="${SET.vol}" aria-label="صوت الموسيقى"></div>
+      <div class="setting"><span>سرعة الحركة</span><span>${[[1.4,'هادئة'],[1,'عادية'],[.6,'سريعة']].map(([v,n])=>`<button style="min-width:0;margin-inline-start:4px" data-act="s:${v}" class="${SET.speed===v?'sel':''}">${n}</button>`).join('')}</span></div>
+      <div class="row"><button class="btn gold" data-act="close">تم</button></div>`,act=>{
+      if(act.startsWith('t:')) SET[act.slice(2)]=!SET[act.slice(2)];
+      if(act.startsWith('s:')) SET.speed=GAME_CONFIG.animationSpeed=+act.slice(2);
+      saveSettings(); SOUND.apply(); draw(); $('#sheet .box').style.animation='none';
+    });
+    $('#vol').oninput=e=>{ SET.vol=+e.target.value; saveSettings(); SOUND.apply(); };
+  };
+  draw();
+}
+
+/* =====================================================================
+   الشاشة الرئيسية والإعداد والنتائج
+===================================================================== */
+const AI_NAMES=['حيدر','زينب','مرتضى','نور','كرار','رقية','سيف','ليان','ياسر','تبارك','منتظر','سارة'];
+const WINNERS_KEY='powerStruggle.winners';
+const CROWN='<svg class="crown" viewBox="0 0 64 46"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdeab0"/><stop offset="1" stop-color="#b98428"/></linearGradient></defs><path d="M7 35 3 9l15 12L32 2l14 19L61 9l-4 26Z" fill="url(#gd)"/><rect x="8" y="38" width="48" height="5" rx="1" fill="url(#gd)"/><path d="M23 35V25l9-7 9 7v10h-6v-8h-6v8Z" fill="#0e3a2b"/></svg>';
+const LINEART=(()=>{
+  let h='';
+  for(let x=0;x<420;x+=70){ const y=60+(x*7%50); h+=`<path d="M${x+5} 200V${y}L${x+35} ${y-30}L${x+65} ${y}V200M${x+18} ${y+25}h12v18h-12zM${x+42} ${y+25}h12v18h-12zM${x+25} 200v-30a10 10 0 0 1 20 0v30"/>`; }
+  return `<svg class="lineart" viewBox="0 0 420 200" preserveAspectRatio="xMidYMin slice" fill="none" stroke="#e8c678" stroke-width="1.200">${h}</svg>`;
+})();
+function setupScreen(html,fn){
+  openOverlay('#setup',`${LINEART}<div class="frame"></div><div class="screen">${html}</div>`,fn);
+}
+function showSetup(){
+  const saved=loadSave(), canResume=saved&&!saved.over;
+  const b=(act,left,label,right,gold)=>`<button class="btn ${gold?'gold':''}" data-act="${act}">${right?icon(right):'<i></i>'}<span>${label}</span>${icon(left)}</button>`;
+  setupScreen(`<button class="round l" data-act="settings" aria-label="الإعدادات">${icon('gear')}</button>
+    <button class="round r" data-act="mute" aria-label="الصوت">${icon(SET.music||SET.sfx?'sound':'mute')}</button>
+    <div style="height:clamp(34px,9vh,90px);flex:none"></div>${CROWN}
+    <h1 class="name">صراع السلطة</h1><div class="divider" style="width:70%">◆</div><div class="subtitle">لعبة العقارات والنفوذ</div>
+    <div class="menu">
+      ${canResume?b('resume','next','متابعة المباراة','',true):''}
+      ${b('new','dice','مباراة جديدة','castle',!canResume)}
+      ${b('how','book','كيف تلعب؟')}
+      ${b('settings','gear','الإعدادات والصوت')}
+    </div>
+    <button class="link" data-act="winners">سجل الفائزين</button>`,act=>{
+    if(act==='resume') resume(saved);
+    if(act==='new') showNewGame();
+    if(act==='how') showHelp();
+    if(act==='settings') showSettings();
+    if(act==='winners') showWinners();
+    if(act==='mute'){ SET.music=SET.sfx=!(SET.music||SET.sfx); saveSettings(); SOUND.apply(); showSetup(); }
+  });
+}
+function showWinners(){
+  let list=[];
+  try{ list=JSON.parse(localStorage.getItem(WINNERS_KEY))||[]; }catch(e){}
+  openSheet(`<h2>سجل الفائزين</h2><div class="list">${list.length?list.map(w=>`<div>${icon('crown')}<b>${esc(w.name)}</b>، ${M(w.worth)}، ${esc(w.mode)}، <bdi>${esc(w.date)}</bdi></div>`).join(''):'<div>لا يوجد فائزون بعد</div>'}</div>
+    <div class="row"><button class="btn gold" data-act="close">إغلاق</button></div>`);
+}
+const SEATS={count:2,mode:'short',list:null};
+function showNewGame(){
+  if(!SEATS.list){
+    const pool=AI_NAMES.slice().sort(()=>Math.random()-.5);
+    SEATS.list=[0,1,2,3].map(k=>({ai:k>0,name:'',bot:pool[k]}));
+  }
+  const seats=SEATS.list;
+  const draw=()=>{
+    const count=SEATS.count, top=$('#setup').scrollTop;
+    setupScreen(`<button class="round r" data-act="back" aria-label="رجوع">${icon('back')}</button><span class="backlbl">رجوع</span>
+      <div style="height:clamp(26px,6vh,60px);flex:none"></div>${CROWN.replace('class="crown"','class="crown" style="width:80px"')}
+      <h1 class="name sm">مباراة جديدة</h1>
+      <div class="divider">عدد اللاعبين</div>
+      <div class="pills">${[4,3,2].map(n=>`<button data-act="n:${n}" class="${n===count?'sel':''}">${n} لاعبين</button>`).join('')}</div>
+      <div class="divider">مدة المباراة</div>
+      <div class="pills">${Object.entries(GAME_CONFIG.modes).map(([k,m])=>`<button data-act="m:${k}" class="${k===SEATS.mode?'sel':''}">${m.name}<small>${m.minutes} دقائق</small></button>`).join('')}</div>
+      <div class="divider">اللاعبون</div>
+      ${seats.slice(0,count).map((q,k)=>`<div class="seat" style="--c:${GAME_CONFIG.playerColors[k]}"><span class="av">${icon(q.ai?'bot':'user')}</span>
+        <input id="name${k}" maxlength="12" ${q.ai?'readonly':''} placeholder="اللاعب ${k+1}" value="${esc(q.ai?q.bot:q.name)}" aria-label="اسم اللاعب ${k+1}" autocomplete="off">
+        <button class="${q.ai?'ai':''}" data-act="k:${k}">${icon(q.ai?'bot':'user')}${q.ai?'ذكاء':'لاعب'}</button></div>`).join('')}
+      <div style="min-height:10px;flex:none"></div>
+      <button class="btn gold start" data-act="start">${icon('dice')}ابدأ المباراة</button>`,act=>{
+      for(let k=0;k<count;k++) if(!seats[k].ai) seats[k].name=$('#name'+k).value;
+      if(act==='back') return showSetup();
+      if(act==='start') return start();
+      if(act.startsWith('n:')) SEATS.count=+act.slice(2);
+      if(act.startsWith('m:')) SEATS.mode=act.slice(2);
+      if(act.startsWith('k:')) seats[+act.slice(2)].ai=!seats[+act.slice(2)].ai;
+      if(seats.slice(0,SEATS.count).every(q=>q.ai)){ seats[0].ai=false; toast('يلزم لاعب حقيقي واحد'); }
+      draw();
+    });
+    $('#setup').scrollTop=top;
+  };
+  const start=()=>{
+    const used=new Set();
+    const list=seats.slice(0,SEATS.count).map((q,k)=>{
+      let name=q.ai?q.bot:q.name.trim()||'اللاعب '+(k+1);
+      while(used.has(name)) name+=' '+(k+1);
+      used.add(name);
+      return {name,color:GAME_CONFIG.playerColors[k],ai:q.ai};
+    });
+    const saved=loadSave();
+    if(saved&&!saved.over) confirmSheet('بدء مباراة جديدة يمسح المحفوظة','ابدأ',()=>newGame(list,SEATS.mode));
+    else newGame(list,SEATS.mode);
+  };
+  draw();
+}
+function resume(data){
+  setMode(data.mode);
+  epoch++; busy=false; S=data; shownMoney={}; closeModal(); closeSheet();
+  $('#setup').classList.remove('show'); $('#setup').innerHTML='';
+  buildBoard(); render(); setDice(S.dice,false);
+  runPending();
+  maybeAI();
+}
+function gameOver(){
+  S.over=true; S.pending=null; save(); render(); closeSheet();
+  log('انتهت المباراة، الفائز '+ranking()[0].name);
+  const w=ranking()[0];
+  try{
+    const list=JSON.parse(localStorage.getItem(WINNERS_KEY))||[];
+    list.unshift({name:w.name,worth:worth(w),mode:MODE.name,date:new Date().toLocaleDateString('en-GB')});
+    localStorage.setItem(WINNERS_KEY,JSON.stringify(list.slice(0,20)));
+  }catch(e){}
+  save(); showResults();
+}
+function showResults(){
+  render();
+  const winner=ranking()[0];
+  const order=[...ranking(),...S.out.slice().reverse().map(id=>S.players[id])];
+  const value=p=>owned(p.id).reduce((s,i)=>s+invested(i),0);
+  const rentTotal=S.players.reduce((s,p)=>s+p.stats.rentIn,0);
+  const best=Math.max(...S.players.map(p=>p.stats.best));
+  openModal(`${icon('crown')}<h2 style="font-size:28px">${esc(winner.name)} ملك المدينة</h2>
+    ${alive().length>1?`<p>${S.timeLeft<=0?'انتهى الوقت':'أفلس كل اللاعبين الحقيقيين'}، الفائز هو الأغنى</p>`:''}
+    <div class="stats"><div><small>الرصيد</small><b>${M(winner.money)}</b></div><div><small>قيمة الممتلكات</small><b>${M(value(winner))}</b></div><div><small>صافي الثروة</small><b>${M(winner.money+value(winner))}</b></div></div>
+    ${order.map((p,k)=>`<div class="rank" style="--c:${p.color}"><span class="n">${k+1}</span><div class="d"><b>${esc(p.name)}</b>
+      الرصيد ${M(p.money)}، الممتلكات ${M(value(p))}<br>إيجارات محصلة ${M(p.stats.rentIn)}، مشتريات ${p.stats.bought}${p.bankrupt?`، أفلس في الجولة ${p.stats.outRound}`:''}</div></div>`).join('')}
+    <p>الجولات ${S.round}، الأدوار ${S.turns}، مجموع الإيجارات ${M(rentTotal)}، أكبر بطاقة ${M(best)}</p>
+    <div class="row"><button class="btn gold" data-act="new">مباراة جديدة</button></div>`,()=>resetAll());
+  burst(220,true);
+  SOUND.play('win');
+}
+
+/* =====================================================================
+   التشغيل
+===================================================================== */
+$('#menuBtn').onclick=showMenu;
+setInterval(()=>{
+  if(!S||S.over||document.hidden||S.timeLeft<=0||$('#setup').classList.contains('show')||sheetOpen()) return;
+  S.timeLeft--; renderClock();
+  if(S.timeLeft%5===0) save();
+  if(!S.timeLeft) toast('انتهى الوقت، هذا الدور الأخير');
+},1000);
+if(window.ResizeObserver) new ResizeObserver(()=>refit()).observe($('#boardArea'));
+addEventListener('resize',refit);
+showSetup();
+</script>
+</body>
+</html>
