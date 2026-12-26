@@ -39,7 +39,7 @@ bdi.m{font-variant-numeric:tabular-nums;unicode-bidi:isolate;white-space:nowrap}
 .pl .inf{min-width:0;flex:1}
 .pl .nm{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .pl .cash{display:block;font-size:19px;font-weight:900;color:var(--gold2);line-height:1.3;text-align:right}
-.pl .meta{font-size:11px;color:var(--mute);line-height:1.2}
+.pl .meta{font-size:10px;color:var(--mute);line-height:1.2;white-space:nowrap}
 .turnpill{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:900;line-height:1.6;padding:0 14px;border-radius:20px;background:linear-gradient(#f6d68a,#d39a37);color:#4a2d00;box-shadow:0 0 12px #d9b25f88}
 .float{position:absolute;left:8px;top:4px;font-weight:900;font-size:13px;pointer-events:none;animation:floatUp 1.5s ease-out forwards;text-shadow:0 2px 6px #000}
 @keyframes floatUp{from{opacity:0;transform:translateY(12px)}20%{opacity:1}to{opacity:0;transform:translateY(-10px)}}
@@ -134,6 +134,10 @@ bdi.m{font-variant-numeric:tabular-nums;unicode-bidi:isolate;white-space:nowrap}
 .seat button{border-radius:20px;border:1.5px solid #b99a55;color:var(--gold2);font-size:12px;font-weight:900;padding:2px 12px;display:flex;gap:5px;align-items:center}
 .seat button.ai{border-color:#4d93c4;color:#9fd4ff}
 .screen .start{margin-top:auto}
+.pills.maps{grid-template-columns:repeat(4,1fr);gap:8px}
+.pills.maps button{height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--gold2)}
+.pills.maps button.sel{color:#fff}
+.pills.maps svg{width:36px;height:36px}.pills.maps .ic{width:28px;height:28px}
 
 /* بطاقة السحب والمؤثرات */
 .stage{width:min(280px,86vw);text-align:center;z-index:2}
@@ -150,6 +154,47 @@ bdi.m{font-variant-numeric:tabular-nums;unicode-bidi:isolate;white-space:nowrap}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 #toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;z-index:35;background:#06140ff2;border:1.5px solid var(--gold);border-radius:30px;padding:9px 22px;font-weight:900;font-size:14px;transition:.25s;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
+
+/* ===== الشاشات العريضة والتلفزيون ===== */
+:root{--z:1}
+#app,.box,.screen,#toast{zoom:var(--z)}
+.box{max-height:calc(100dvh / var(--z) - 28px)}
+.brand,.acts,.cols,.col-a,.col-b{display:contents}
+body.kb button:focus,body.kb input:focus{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #d9b25f88}
+@media (min-width:1000px) and (min-height:560px) and (min-aspect-ratio:5/4){
+  #app{max-width:none;height:calc(100dvh / var(--z));display:grid;padding:20px 28px;gap:12px 24px;
+    grid-template-columns:270px minmax(0,1fr) 310px;grid-template-rows:auto minmax(0,1fr) auto auto;
+    grid-template-areas:"top top top" "players board ." "players board hand" "players board panel"}
+  #top{grid-area:top;height:40px}#clock{font-size:22px;padding:0 20px}#menuBtn{font-size:36px}
+  #players{grid-area:players;grid-template-columns:1fr;align-content:center;gap:22px}
+  #boardArea{grid-area:board}#hand{grid-area:hand;flex-wrap:wrap}#panel{grid-area:panel;padding:16px 16px 12px;gap:12px}
+  .pl{padding:13px 14px}.av{width:54px;height:54px;font-size:26px}.pl .nm{font-size:16px}.pl .cash{font-size:26px}.pl .meta{display:block;font-size:13px}
+  .turnpill{font-size:13px}
+  #panel .btn{min-height:62px;font-size:18px}#panel .btn.second{min-height:52px}#pill{font-size:14px}
+  .chips button{font-size:13px;padding:8px 14px}
+  #card{width:250px;padding:10px 14px}#card .art{height:86px}#card h3{font-size:20px}#card p{font-size:14px}
+  #dice{--d:52px;gap:20px}
+  .box{width:min(520px,100%);padding:26px}
+  .list{font-size:15px}
+
+  .frame{max-width:none;inset:14px}
+  .screen{max-width:1180px;padding:30px 60px;justify-content:center}
+  .lineart{height:34vh}
+  .round{top:30px;width:56px;height:56px;font-size:28px}.round.r{right:36px}.round.l{left:36px}
+  .backlbl{right:104px;top:44px}
+  .screen.home{flex-direction:row;gap:90px}
+  .home .brand,.home .acts{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}
+  .home .brand .crown{width:230px}.home .name{font-size:76px}.home .subtitle{font-size:22px}
+  .home .acts{max-width:430px}.home .menu{margin-top:0;gap:18px}.home .menu .btn{min-height:70px;font-size:22px}
+  .home .link{margin-top:14px;font-size:17px}
+  .screen.newgame .spacer{display:none}
+  .newgame .crown{display:none}
+  .newgame .cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;width:100%;margin-top:18px}
+  .newgame .col-a,.newgame .col-b{display:flex;flex-direction:column;align-items:center;min-width:0}
+  .newgame .pills button{padding:14px 4px;font-size:17px}
+  .newgame .seat{padding:11px 14px;margin-bottom:12px}
+  .newgame .start{margin-top:auto;min-height:62px;font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -294,6 +339,69 @@ const LAYOUTS = {
   32:'start shop house gift land apartment street shop loss house land event apartment shop gift house street land house loss apartment shop event land house gift shop apartment street house loss land',
   40:'start shop house gift land apartment street shop loss house land event apartment shop gift house street land house loss apartment shop event land house gift shop apartment street house loss land apartment event shop house land street apartment shop'
 };
+/* أسماء الأملاك: عالم مختلف في كل مباراة */
+const THEMES=[
+  'باريس روما طوكيو لندن فيينا براغ ميلانو أوسلو مدريد ليما كيوتو جنيف البندقية سيدني',
+  'المريخ زحل القمر المشتري الزهرة عطارد نبتون الشهاب المجرة السديم المدار النيزك الكوكب الفلك',
+  'التنين العنقاء الساحر الفرسان الأقزام الغيلان الكريستال الأسطورة الظلال العمالقة الجنيات البوابة الرمح التعويذة',
+  'المرجان اللؤلؤ الدلفين الموج المرسى المنارة الجزيرة الحوت الأصداف الخليج القراصنة الشراع الأعماق النورس',
+  'الثلج الغابة الشلال البركان الوادي الصنوبر الضباب القمم الربيع البحيرة الكرز الخزامى الغيوم الصخور'
+];
+const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+let lastTheme=-1;
+function genNames(){
+  let th; do{ th=Math.floor(Math.random()*THEMES.length); }while(th===lastTheme); lastTheme=th;
+  try{ const old=+localStorage.getItem('ps.theme'); if(th===old) th=(th+1)%THEMES.length; localStorage.setItem('ps.theme',th); }catch(e){}
+  const words=THEMES[th].split(' ');
+  const pre={house:['بيت','دار','قصر','كوخ'],apartment:['برج','شقق'],shop:['متجر','مقهى','سوق','معرض'],land:['أرض','حقل','مزرعة'],street:['شارع','طريق','ممر']};
+  const pool={};
+  return TILES.map(t=>{
+    const p=pre[t.type]; if(!p) return t.name;
+    if(!pool[t.type]||!pool[t.type].length) pool[t.type]=shuffle(words.slice());
+    return p[Math.floor(Math.random()*p.length)]+' '+pool[t.type].pop();
+  });
+}
+const applyNames=names=>{ if(names) TILES.forEach((t,i)=>t.name=names[i]||t.name); };
+
+/* أشكال الخرائط */
+const SHAPES={square:'معين',circle:'دائرة',triangle:'مثلث',hexagon:'سداسي',heart:'قلب',flower:'زهرة'};
+let MAP='square', PTS=[];
+function outline(kind){
+  const P=Math.PI, out=[];
+  const poly=v=>v.forEach((a,k)=>{ const b=v[(k+1)%v.length]; for(let j=0;j<80;j++) out.push([a[0]+(b[0]-a[0])*j/80,a[1]+(b[1]-a[1])*j/80]); });
+  const ang=(n,off)=>Array.from({length:n},(_,k)=>[Math.cos(off+k*2*P/n),Math.sin(off+k*2*P/n)]);
+  if(kind==='triangle') poly(ang(3,-P/2));
+  else if(kind==='hexagon') poly(ang(6,0));
+  else for(let k=0;k<480;k++){
+    const t=k*2*P/480;
+    if(kind==='heart') out.push([16*Math.sin(t)**3/16,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16]);
+    else { const r=kind==='flower'?1+.13*Math.cos(6*t):1; out.push([r*Math.cos(t-P/2),r*Math.sin(t-P/2)]); }
+  }
+  return out;
+}
+/* رسمة الشكل لزر الاختيار */
+function mapIcon(k){
+  if(k==='random') return icon('dice');
+  const o=k==='square'?[[0,-1],[1.15,0],[0,1],[-1.15,0]]:outline(k);
+  const xs=o.map(p=>p[0]), ys=o.map(p=>p[1]), x0=Math.min(...xs), y0=Math.min(...ys), w=Math.max(...xs)-x0, h=Math.max(...ys)-y0, f=30/Math.max(w,h);
+  const d='M'+o.map(p=>`${(20+(p[0]-x0-w/2)*f).toFixed(1)} ${(20+(p[1]-y0-h/2)*f).toFixed(1)}`).join('L')+'Z';
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${d}" fill="#ffffff1f" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`;
+}
+/* توزيع المربعات بالتساوي على محيط الشكل بدون تراكب */
+function shapePoints(kind,n){
+  const o=outline(kind), len=[0];
+  for(let k=1;k<=o.length;k++){ const a=o[k-1], b=o[k%o.length]; len.push(len[k-1]+Math.hypot(b[0]-a[0],b[1]-a[1])); }
+  const L=len[o.length], pts=[]; let k=0;
+  for(let i=0;i<n;i++){
+    const d=i*L/n; while(len[k+1]<d) k++;
+    const a=o[k], b=o[(k+1)%o.length], f=(d-len[k])/(len[k+1]-len[k]||1);
+    pts.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);
+  }
+  let min=Infinity;
+  for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) min=Math.min(min,Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]));
+  const sc=Math.max(94*n/L,90/min);
+  return pts.map(p=>[p[0]*sc,p[1]*sc]);
+}
 const r10 = n => Math.round(n/10)*10;
 const r50 = n => Math.round(n/50)*50;
 let TILES=[], N=0, MODE=GAME_CONFIG.modes.medium;
@@ -469,10 +577,142 @@ function loadSave(){
 const cur = () => S.players[S.turn];
 const alive = () => S.players.filter(p=>!p.bankrupt);
 const owned = pid => S.props.map((p,i)=>p.o===pid?i:-1).filter(i=>i>=0);
-const rentAt = (i,l) => r10(TILES[i].rent * GAME_CONFIG.levelMultipliers[l] * MODE.rentBoost);
+const ROLES={
+  trader :{name:'تاجر',  desc:'يشتري العقار من السوق أرخص 20%'},
+  builder:{name:'مقاول', desc:'يطوّر عقاراته أرخص 40%'},
+  taxman :{name:'جابي',  desc:'إيجار عقاراته أعلى 25%'},
+  lucky  :{name:'محظوظ', desc:'يأخذ ضعف مكافأة المرور بالبداية'}
+};
+const hasSet=(pid,type)=>owned(pid).filter(i=>TILES[i].type===type).length>=3;
+const booming=()=>S.boom===S.round;
+function rentFactor(i){
+  const o=S.props[i].o; let f=booming()?1.5:1;
+  if(o!==null){ if(hasSet(o,TILES[i].type)) f*=2; if(S.players[o].role==='taxman') f*=1.25; }
+  return f;
+}
+const priceOf=(i,pl)=>pl.role==='trader'?r10(TILES[i].price*.8):TILES[i].price;
+const upOf=(i,pl)=>pl.role==='builder'?r10(TILES[i].upgrade*.6):TILES[i].upgrade;
+const rentAt = (i,l) => r10(TILES[i].rent * GAME_CONFIG.levelMultipliers[l] * MODE.rentBoost * rentFactor(i));
+
+/* ===== المهمات السرية ===== */
+const MISSION_BONUS=800;
+const cnt=(p,t)=>owned(p.id).filter(i=>TILES[i].type===t).length;
+const part=(a,b)=>Math.min(a,b);
+const MISSIONS={
+  trade :{text:'امتلك محلين وأرضاً',              need:3,  got:p=>part(cnt(p,'shop'),2)+part(cnt(p,'land'),1)},
+  homes :{text:'امتلك بيتين وشقتين',              need:4,  got:p=>part(cnt(p,'house'),2)+part(cnt(p,'apartment'),2)},
+  mix   :{text:'امتلك عقاراً من كل نوع (4 أنواع)', need:4,  got:p=>['house','apartment','shop','land'].filter(t=>cnt(p,t)).length},
+  tower :{text:'طوّر عقاراً إلى المستوى 2',        need:2,  got:p=>part(Math.max(0,...owned(p.id).map(i=>S.props[i].l)),2)},
+  rent  :{text:'حصّل 400$ من الإيجارات',          need:400,got:p=>part(p.stats.rentIn,400)},
+  estate:{text:'امتلك 5 عقارات',                  need:5,  got:p=>part(owned(p.id).length,5)}
+};
+const missionDone=p=>{ const m=MISSIONS[p.mission]; return !!m&&!p.bankrupt&&m.got(p)>=m.need; };
+function showMission(){
+  const p=cur(), m=MISSIONS[p.mission], r=ROLES[p.role]; if(!m) return;
+  openSheet(`<h2>سر ${esc(p.name)}</h2><p>لا تخلّي غيرك يشوف الشاشة</p><div class="list"><div>${icon('crown')}<b>المهمة:</b> ${rich(m.text)}<br>التقدم ${m.got(p)} من ${m.need}، مكافأتها ${MISSION_BONUS} نقطة</div>
+    ${r?`<div>${icon('user')}<b>شخصيتك: ${r.name}</b><br>${r.desc}</div>`:''}</div><div class="row"><button class="btn gold" data-act="close">إخفاء</button></div>`);
+}
+
+/* ===== المزاد ===== */
+function startAuction(i){
+  const start=r50(TILES[i].price/2), n=S.players.length;
+  const order=Array.from({length:n},(_,k)=>(S.turn+1+k)%n).filter(id=>!S.players[id].bankrupt&&S.players[id].money>=start);
+  if(!order.length) return finish();
+  log(`مزاد على ${TILES[i].name} يبدأ من ${fmt(start)}`);
+  setPending({type:'auction',tile:i,start,bid:0,leader:null,order,k:0});
+}
+function auctionStep(p,add){
+  const id=p.order[p.k];
+  if(add){ p.bid=p.bid?p.bid+add:p.start; p.leader=id; p.k=(p.k+1)%p.order.length; }
+  else { p.order.splice(p.k,1); p.k=p.order.length?p.k%p.order.length:0; }
+  save(); viewAuction(p);
+}
+async function viewAuction(p){
+  if(S.pending!==p) return;
+  const i=p.tile, t=TILES[i], id=p.order[p.k];
+  if(!p.order.length||(p.order.length===1&&id===p.leader)){
+    closeModal();
+    if(p.leader!==null){
+      const w=S.players[p.leader];
+      w.money-=p.bid; S.props[i]={o:w.id,l:0}; w.stats.bought++;
+      log(`${w.name} ربح مزاد ${t.name} بمبلغ ${fmt(p.bid)}`); toast(`${w.name} ربح المزاد`,w.color); flashTile(i);
+    } else log(`لم يزايد أحد على ${t.name}`);
+    return finish();
+  }
+  const q=S.players[id], next=p.bid?p.bid+50:p.start;
+  if(q.money<next) return auctionStep(p,0);
+  openModal(`${hero(i,0)}<h2>مزاد: ${t.name}</h2>
+    <div class="stats"><div><small>السعر الأصلي</small><b>${M(t.price)}</b></div><div><small>أعلى عرض</small><b>${p.bid?M(p.bid):'—'}</b></div><div><small>صاحبه</small><b>${p.leader===null?'—':esc(S.players[p.leader].name)}</b></div></div>
+    <p style="color:${q.color};font-size:18px;font-weight:900">دور ${esc(q.name)}، رصيده ${M(q.money)}</p>
+    ${q.ai?'<p>يفكر...</p>':`<div class="col"><button class="btn gold" data-act="50">زايد ${M(next)}</button>
+      ${p.bid&&q.money>=p.bid+200?`<button class="btn" data-act="200">زايد ${M(p.bid+200)}</button>`:''}
+      <button class="btn red" data-act="0">انسحب</button></div>`}`,act=>{
+    if(S.pending!==p||p.order[p.k]!==id||q.ai||Date.now()<lockUntil) return;
+    lockUntil=Date.now()+350; auctionStep(p,+act);
+  });
+  if(q.ai){
+    const e=epoch, mark=`${p.k}-${p.bid}-${p.order.length}`;
+    await sleep(900);
+    if(e!==epoch||S.pending!==p||mark!==`${p.k}-${p.bid}-${p.order.length}`) return;
+    if(sheetOpen()) return viewAuction(p);
+    const limit=Math.min(t.price*(.7+(q.id%3)*.15),q.money-40);
+    auctionStep(p,next<=limit?50:0);
+  }
+}
+
+/* ===== المبارزة ===== */
+function viewDuel(p){
+  const a=cur(), b=S.players[p.foe];
+  const go=()=>{
+    if(S.pending!==p||p.res) return;
+    const roll=()=>2+rand(6)+rand(6); let x=roll(), y=roll(); while(x===y){ x=roll(); y=roll(); }
+    const win=x>y?a:b, lose=x>y?b:a;
+    lose.money-=p.bet; win.money+=p.bet;
+    p.res=`${a.name}: ${x} ضد ${b.name}: ${y}، ربح ${win.name} مبلغ ${fmt(p.bet)}`;
+    log(p.res); save(); render(); show();
+  };
+  const done=()=>{ if(S.pending!==p) return; closeModal(); S.pending=null; resolveTile(); };
+  const show=()=>{
+    if(a.ai&&b.ai){ toast(p.res); return done(); }
+    openModal(`${icon('dice')}<h2>نتيجة المبارزة</h2><p>${rich(p.res)}</p><div class="row"><button class="btn gold" data-act="ok">متابعة</button></div>`,done);
+  };
+  if(p.res) return show();
+  if(a.ai){ if(a.money>=250) return go(); return done(); }
+  openModal(`${icon('dice')}<h2>مبارزة نرد</h2><p>وقفت مع ${esc(b.name)} بنفس المربع. الأعلى يأخذ ${M(p.bet)} من الثاني</p>
+    <div class="row"><button class="btn gold" data-act="yes">أتحدى</button><button class="btn" data-act="no">تجاهل</button></div>`,act=>act==='yes'?go():done());
+}
+
+/* ===== أحداث تقلب اللعبة ===== */
+function worldEvent(){
+  const list=alive(), byCash=list.slice().sort((a,b)=>b.money-a.money), rich1=byCash[0], poor=byCash[byCash.length-1];
+  const kinds=['boom','aid','tax'];
+  if(S.props.some(x=>x.o!==null&&x.l>0)) kinds.push('quake');
+  const k=kinds[rand(kinds.length)];
+  let title, text;
+  if(k==='boom'){ S.boom=S.round; title='طفرة سياحية'; text='كل الإيجارات أعلى 50% طوال هذه الجولة'; }
+  if(k==='aid'){ poor.money+=300; title='دعم حكومي'; text=`${poor.name} أقل اللاعبين مالاً، يأخذ 300$`; }
+  if(k==='tax'){ const v=r10(rich1.money*.2); rich1.money-=v; poor.money+=v; title='ضريبة الأغنى'; text=`${rich1.name} يدفع ${fmt(v)} إلى ${poor.name}`; }
+  if(k==='quake'){
+    list.forEach(q=>{ const i=owned(q.id).filter(i=>S.props[i].l>0).sort((a,b)=>S.props[b].l-S.props[a].l)[0]; if(i!==undefined) S.props[i].l--; });
+    title='زلزال'; text='كل لاعب ينزل أعلى عقار مطوّر عنده مستوى واحداً';
+  }
+  log(`${title}: ${text}`);
+  return {title,text};
+}
+
+/* نهاية المزاد والإضافات */
 const rentOf = i => rentAt(i,S.props[i].l);
 const invested = i => TILES[i].price + S.props[i].l*TILES[i].upgrade;
-const worth = p => p.money+owned(p.id).reduce((s,i)=>s+invested(i),0);
+/* نقاط الثروة: المال النقدي لا يحتسب منه إلا الخُمس */
+const SCORE={property:150,level:100,rent:1.5,cash:.2};
+const scoreParts = p => { const l=owned(p.id); return {
+  assets:l.reduce((s,i)=>s+invested(i),0),
+  count:l.length*SCORE.property,
+  levels:l.reduce((s,i)=>s+S.props[i].l,0)*SCORE.level,
+  rent:Math.round(p.stats.rentIn*SCORE.rent),
+  cash:Math.round(p.money*SCORE.cash),
+  mission:S.over&&missionDone(p)?MISSION_BONUS:0}; };
+const worth = p => Object.values(scoreParts(p)).reduce((a,b)=>a+b,0);
 const ranking = () => alive().sort((a,b)=>worth(b)-worth(a));
 const sellValue = i => Math.floor(invested(i)*GAME_CONFIG.sellRate);
 const partnerOn = i => S.partners.find(x=>x.tile===i);
@@ -481,15 +721,19 @@ const drawBlocked = () => GAME_CONFIG.maxConsecutiveDraws>0 && cur().draws>=GAME
 
 function log(text){ if(S.recap) S.recap.push(text); S.log.unshift(text); if(S.log.length>60) S.log.length=60; }
 
-function newGame(setupPlayers,mode='medium'){
+function newGame(setupPlayers,mode='medium',mapChoice='random'){
   setMode(mode);
+  const names=genNames(); applyNames(names);
+  const keys=Object.keys(SHAPES).filter(k=>k!==MAP);
+  MAP=SHAPES[mapChoice]?mapChoice:keys[rand(keys.length)];
   epoch++; busy=false; closeModal(); closeSheet(); stopFx(); shownMoney={};
   const list = setupPlayers.slice();
   for(let i=list.length-1;i>0;i--){ const j=rand(i+1); [list[i],list[j]]=[list[j],list[i]]; }
+  const roles=shuffle(Object.keys(ROLES)), missions=shuffle(Object.keys(MISSIONS));
   S = {
-    v:1, mode, timeLeft:MODE.minutes*60, turn:0, round:1, turns:1, over:false, pending:null, dice:[1,1],
+    v:1, mode, map:MAP, mapChoice, names, timeLeft:MODE.minutes*60, turn:0, round:1, turns:1, over:false, pending:null, dice:[1,1],
     flags:{rolled:false,retry:false}, recap:[], turnMoney:GAME_CONFIG.startMoney, lastDice:null,
-    players:list.map((p,id)=>({id,name:p.name,color:p.color,ai:!!p.ai,money:GAME_CONFIG.startMoney,pos:0,cards:[],bankrupt:false,draws:0,
+    players:list.map((p,id)=>({id,name:p.name,color:p.color,ai:!!p.ai,role:roles[id],mission:missions[id],money:GAME_CONFIG.startMoney,pos:0,cards:[],bankrupt:false,draws:0,
       stats:{rentIn:0,rentOut:0,bought:0,best:0,outRound:0}})),
     props:TILES.map(()=>({o:null,l:0})), partners:[], out:[], log:[]
   };
@@ -517,8 +761,10 @@ function cellOf(i){
   i-=k-1; if(i<k-1) return [1+i,0];
   i-=k-1; return [k-1,1+i];
 }
-const center = i => { const [c,r]=cellOf(i); return [(c-r)*TW/2,(c+r)*TH/2]; };
+const center = i => { if(MAP!=='square') return PTS[i]; const [c,r]=cellOf(i); return [(c-r)*TW/2,(c+r)*TH/2]; };
 const diamond = (x,y,w,h) => `${x},${y-h/2} ${x+w/2},${y} ${x},${y+h/2} ${x-w/2},${y}`;
+const tileShape = (x,y,k) => MAP==='square' ? diamond(x,y,TW*k,TH*k) :
+  Array.from({length:8},(_,j)=>{ const a=Math.PI/8+j*Math.PI/4; return `${x+Math.cos(a)*47*k},${y+Math.sin(a)*45*k}`; }).join(' ');
 function pawnG(color){
   return `<ellipse class="ring" cx="0" cy="2" rx="30" ry="13" fill="none" stroke="#fff3b0" stroke-width="4" opacity="0"/>
     <ellipse cx="0" cy="3" rx="21" ry="9" fill="#0006"/>
@@ -528,12 +774,24 @@ function pawnG(color){
 }
 function buildBoard(){
   TH=bestTH();
-  const k=N/4+1, W=k*TW, H=k*TH;
   const board=$('#board');
-  board.setAttribute('viewBox',`${-W/2-18} ${-TH/2-52} ${W+36} ${H+82}`);
-  const rim=(dy,fill,grow)=>`<polygon points="${diamond(0,(H-TH)/2+dy,W+grow,H+grow*TH/TW)}" fill="${fill}"/>`;
-  let out=rim(20,'#4a2d12',34)+rim(8,'#8a5a2a',34)+rim(0,'#a9763a',34)+rim(0,'#135240',0)+
-    `<polygon points="${diamond(0,(H-TH)/2,(k-2)*TW,(k-2)*TH)}" fill="#155a45" stroke="#d9b25f55" stroke-width="3"/>`;
+  let out='';
+  if(MAP==='square'){
+    const k=N/4+1, W=k*TW, H=k*TH;
+    geo={x:-W/2-18,y:-TH/2-52,w:W+36,h:H+82,cy:(H-TH)/2};
+    const rim=(dy,fill,grow)=>`<polygon points="${diamond(0,(H-TH)/2+dy,W+grow,H+grow*TH/TW)}" fill="${fill}"/>`;
+    out=rim(20,'#4a2d12',34)+rim(8,'#8a5a2a',34)+rim(0,'#a9763a',34)+rim(0,'#135240',0)+
+      `<polygon points="${diamond(0,(H-TH)/2,(k-2)*TW,(k-2)*TH)}" fill="#155a45" stroke="#d9b25f55" stroke-width="3"/>`;
+  } else {
+    PTS=shapePoints(MAP,N);
+    const xs=PTS.map(p=>p[0]), ys=PTS.map(p=>p[1]);
+    const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+    geo={x:x0-72,y:y0-92,w:x1-x0+144,h:y1-y0+172,cy:MAP==='triangle'?y0+(y1-y0)*.62:(y0+y1)/2};
+    const d='M'+PTS.map(p=>p.join(' ')).join('L')+'Z';
+    const track=(dy,c,w)=>`<path d="${d}" transform="translate(0 ${dy})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    out=track(14,'#4a2d12',128)+track(0,'#a9763a',128)+track(0,'#135240',104);
+  }
+  board.setAttribute('viewBox',`${geo.x} ${geo.y} ${geo.w} ${geo.h}`);
   TILES.map((t,i)=>i).sort((a,b)=>center(a)[1]-center(b)[1]).forEach(i=>{ out+=`<g class="tile" id="tile${i}" data-i="${i}"></g>`; });
   out+=S.players.map(p=>`<g class="token" id="tok${p.id}">${pawnG(p.color)}</g>`).join('');
   board.innerHTML=out;
@@ -547,9 +805,10 @@ function buildBoard(){
 /* البطاقة والنرد في وسط المعين */
 function layoutBoard(){
   const area=$('#boardArea'); if(!S||!area.clientWidth) return;
-  const k=N/4+1, vw=k*TW+36, vh=k*TH+82;
+  if(!geo) return;
+  const vw=geo.w, vh=geo.h;
   const scale=Math.min(area.clientWidth/vw,area.clientHeight/vh);
-  const top=(area.clientHeight-vh*scale)/2, mid=top+(52+k*TH/2-TH/2)*scale;
+  const top=(area.clientHeight-vh*scale)/2, mid=top+(geo.cy-geo.y)*scale;
   const card=$('#card'), h=card.offsetHeight, die=$('#dice').offsetHeight||40;
   const y=Math.max(2,Math.min(area.clientHeight-h-die-10,mid-(h+die+8)/2));
   card.style.setProperty('--ct',y+'px');
@@ -557,7 +816,7 @@ function layoutBoard(){
 }
 function refit(){
   if(!S||!$('#tile0')) return;
-  if(Math.abs(bestTH()-TH)>3){ buildBoard(); renderTiles(); placeTokens(); setDice(S.dice,false); }
+  if(MAP==='square'&&Math.abs(bestTH()-TH)>3){ buildBoard(); renderTiles(); placeTokens(); setDice(S.dice,false); }
   layoutBoard();
 }
 function placeTokens(override){
@@ -586,18 +845,19 @@ function renderTiles(){
   TILES.forEach(t=>{
     const el=$('#tile'+t.i); if(!el) return;
     const st=S.props[t.i], owner=st.o===null?null:S.players[st.o];
-    const key=`${st.o}-${st.l}`;
+    const key=`${st.o}-${st.l}-${st.s?1:0}`;
     if(el.dataset.key===key) return;
     el.dataset.key=key;
     const [x,y]=center(t.i), c=TILE_COLORS[t.type];
-    let h=`<polygon class="base" points="${diamond(x,y,TW,TH)}" fill="${owner?owner.color:isProp(t.i)?'#eaf3e4':c}"/>
-      <polygon points="${diamond(x,y,TW*.78,TH*.78)}" fill="${isProp(t.i)?'#f4f8ec':'#fff3'}"/>`;
+    let h=`<polygon class="base" points="${tileShape(x,y,1)}" fill="${owner?owner.color:isProp(t.i)?'#eaf3e4':c}"/>
+      <polygon points="${tileShape(x,y,.78)}" fill="${isProp(t.i)?'#f4f8ec':'#fff3'}"/>`;
     if(isProp(t.i)){
       h+=`<path d="M${x-TW*.39} ${y}L${x} ${y+TH*.39}L${x+TW*.39} ${y}" fill="none" stroke="${c}" stroke-width="7"/>`+
         buildingSVG(t.type,st.l).replace('<svg class="b"',`<svg x="${x-32}" y="${y-47}" width="64" height="64"`);
     } else {
       h+=`<use href="#i-${t.type}" x="${x-19}" y="${y-19}" width="38" height="38" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
+    if(st.s) h+=`<g opacity=".93"><rect x="${x-30}" y="${y+4}" width="60" height="24" rx="12" fill="#fff6dd" stroke="#c2841f" stroke-width="2"/><text x="${x}" y="${y+21}" text-anchor="middle" direction="rtl" font-size="15" font-weight="900" fill="#8a4b00">للبيع</text></g>`;
     el.innerHTML=h;
   });
 }
@@ -609,7 +869,7 @@ function renderPlayers(){
     return `<div class="pl ${on?'on':''} ${p.bankrupt?'out':''}" style="--c:${p.color}" data-id="${p.id}">
     <span class="av">${icon(p.ai?'bot':'user')}</span><div class="inf">
     <div class="nm">${esc(p.name)}</div><span class="cash">${p.bankrupt?'مفلس':M(p.money)}</span>
-    <div class="meta">${icon('house')} ${owned(p.id).length}</div></div>${on?`<span class="turnpill">دور ${esc(p.name)}</span>`:''}</div>`;
+    <div class="meta">${ROLES[p.role]?ROLES[p.role].name+' · ':''}${icon('house')} ${owned(p.id).length} · ${icon('crown')} ${worth(p)}</div></div>${on?`<span class="turnpill">دور ${esc(p.name)}</span>`:''}</div>`;
   }).join('');
   oldFloats.forEach(({id,f})=>box.querySelector(`[data-id="${id}"]`)?.appendChild(f));
   S.players.forEach(p=>{
@@ -627,10 +887,11 @@ function renderPlayers(){
 }
 function renderHand(){
   const p=cur();
-  $('#hand').innerHTML=p.ai?'':p.cards.map((key,k)=>{
+  $('#hand').innerHTML=p.ai?'':(MISSIONS[p.mission]?`<button class="mini" id="missionBtn" style="--a:#7a5a1e;--b:#3d2b08">${icon('crown')}سري</button>`:'')+p.cards.map((key,k)=>{
     const c=GAME_CONFIG.specialCards[key], r=GAME_CONFIG.rarities[c.rarity];
     return `<button class="mini" data-slot="${k}" style="--a:${r.a};--b:${r.b}">${icon(c.icon)}${c.name}</button>`;
   }).join('');
+  if($('#missionBtn')) $('#missionBtn').onclick=showMission;
   document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>showCardInfo(+b.dataset.slot));
 }
 function renderClock(){
@@ -756,8 +1017,10 @@ async function doMove(p){
   await sleep(900); if(e!==epoch) return;
   const passed=p.bonus&&p.dir>0&&pl.pos+p.steps>=N;
   pl.pos=pos; busy=false; S.pending=null;
-  if(passed){ pl.money+=GAME_CONFIG.passStartBonus; log(`${pl.name} مرّ بساحة البداية وربح ${fmt(GAME_CONFIG.passStartBonus)}`); }
+  if(passed){ const bonus=GAME_CONFIG.passStartBonus*(pl.role==='lucky'?2:1); pl.money+=bonus; log(`${pl.name} مرّ بساحة البداية وربح ${fmt(bonus)}`); }
   log(`${pl.name} وصل إلى ${TILES[pos].name}`);
+  const foe=alive().find(q=>q.id!==pl.id&&q.pos===pos), bet=foe?r10(Math.min(100,pl.money,foe.money)):0;
+  if(foe&&bet>=20&&!S.flags.duel){ S.flags.duel=true; return setPending({type:'duel',foe:foe.id,bet}); }
   resolveTile();
 }
 function setPending(p){ S.pending=p; save(); render(); runPending(); }
@@ -850,7 +1113,7 @@ function finish(){
 }
 function endTurn(){
   if(S.timeLeft<=0) return gameOver();
-  let n=S.turn;
+  const oldRound=S.round; let n=S.turn;
   do{ n=(n+1)%S.players.length; if(n===0) S.round++; }while(S.players[n].bankrupt);
   S.turn=n; S.turns++; S.flags={rolled:false,retry:false}; S.pending=null;
   S.recap=[]; S.turnMoney=cur().money; S.lastDice=null;
@@ -860,6 +1123,8 @@ function endTurn(){
     if(x.left>0) return true;
     log(`انتهت شراكة ${S.players[n].name} في ${TILES[x.tile].name}`); return false;
   });
+  const ev=S.round!==oldRound&&(S.round-1)%3===0?worldEvent():null;
+  if(ev){ S.turnMoney=cur().money; openSheet(`${icon('event')}<h2>${ev.title}</h2><p>${rich(ev.text)}</p><div class="row"><button class="btn gold" data-act="close">متابعة</button></div>`); }
   save(); lockUntil=Date.now()+350; render();
   toast('دور '+cur().name,cur().color);
   SOUND.play('turn'); maybeAI();
@@ -874,9 +1139,9 @@ async function runPending(){
   const p=S.pending;
   if(!p) return render();
   setPanel({main:{act:'x',label:'لحظة...',off:true},second:{act:'y',label:'انتظر',off:true}});
-  const views={move:doMove,buy:viewBuy,rent:viewRent,manage:viewManage,notice:viewNotice,card:viewCard,debt:viewDebt,retry:viewRetry,end:viewEnd,summary:viewSummary};
+  const views={move:doMove,buy:viewBuy,rent:viewRent,manage:viewManage,notice:viewNotice,card:viewCard,debt:viewDebt,retry:viewRetry,auction:viewAuction,duel:viewDuel,end:viewEnd,summary:viewSummary};
   if(!views[p.type]) return finish();
-  if(cur().ai&&!['move','end','summary'].includes(p.type)) return aiPending(p);
+  if(cur().ai&&!['move','end','summary','auction','duel'].includes(p.type)) return aiPending(p);
   views[p.type](p);
 }
 async function viewEnd(p){
@@ -895,33 +1160,35 @@ async function viewNotice(p){
 }
 function buyProp(i){
   const t=TILES[i], pl=cur();
-  if(S.props[i].o!==null||pl.money<t.price) return false;
-  pl.money-=t.price; S.props[i]={o:pl.id,l:0}; pl.stats.bought++;
-  log(`${pl.name} اشترى ${t.name} بمبلغ ${fmt(t.price)}`); flashTile(i);
+  const price=priceOf(i,pl);
+  if(S.props[i].o!==null||pl.money<price) return false;
+  pl.money-=price; S.props[i]={o:pl.id,l:0}; pl.stats.bought++;
+  log(`${pl.name} اشترى ${t.name} بمبلغ ${fmt(price)}`); flashTile(i);
   return true;
 }
 function upgradeProp(i){
   const t=TILES[i], pl=cur();
-  if(S.props[i].o!==pl.id||S.props[i].l>=3||pl.money<t.upgrade) return false;
-  pl.money-=t.upgrade; S.props[i].l++;
+  const up=upOf(i,pl);
+  if(S.props[i].o!==pl.id||S.props[i].l>=3||pl.money<up) return false;
+  pl.money-=up; S.props[i].l++;
   log(`${pl.name} طوّر ${t.name} إلى المستوى ${S.props[i].l}`); flashTile(i);
   return true;
 }
 function viewBuy(p){
-  const i=p.tile, t=TILES[i], pl=cur(), can=pl.money>=t.price;
-  tileCard(i,`<span class="price">${M(t.price)}</span><p>${can?'الإيجار '+M(rentOf(i)):'رصيدك لا يكفي'}</p>`);
-  setPanel({main:{act:'buy',label:`شراء العقار (${M(t.price)})`,icon:'house',off:!can},second:{act:'skip',label:'تخطي',icon:'next'},
-    pill:can?`الرصيد المتبقي: ${M(pl.money-t.price)}`:''},act=>{
+  const i=p.tile, t=TILES[i], pl=cur(), price=priceOf(i,pl), can=pl.money>=price;
+  tileCard(i,`<span class="price">${M(price)}</span><p>${can?'الإيجار '+M(rentOf(i)):'رصيدك لا يكفي'}</p>`);
+  setPanel({main:{act:'buy',label:`شراء العقار (${M(price)})`,icon:'house',off:!can},second:{act:'skip',label:'للمزاد',icon:'next'},
+    pill:can?`الرصيد المتبقي: ${M(pl.money-price)}`:''},act=>{
     if(S.pending!==p) return;
-    if(!(act==='buy'&&buyProp(i))) log(`${pl.name} تجاوز ${t.name}`);
-    finish();
+    if(act==='buy'&&buyProp(i)) return finish();
+    log(`${pl.name} لم يشترِ ${t.name}`); startAuction(i);
   });
 }
 function viewManage(p){
-  const i=p.tile, t=TILES[i], pl=cur(), l=S.props[i].l, can=pl.money>=t.upgrade;
-  tileCard(i,`<span class="price">${M(t.upgrade)}</span><p>الإيجار ${M(rentOf(i))} يصبح ${M(rentAt(i,l+1))}</p>`,l+1);
-  setPanel({main:{act:'up',label:`تطوير (${M(t.upgrade)})`,icon:'up',off:!can},second:{act:'skip',label:'تخطي',icon:'next'},
-    pill:can?`الرصيد المتبقي: ${M(pl.money-t.upgrade)}`:''},act=>{
+  const i=p.tile, t=TILES[i], pl=cur(), l=S.props[i].l, up=upOf(i,pl), can=pl.money>=up;
+  tileCard(i,`<span class="price">${M(up)}</span><p>الإيجار ${M(rentOf(i))} يصبح ${M(rentAt(i,l+1))}</p>`,l+1);
+  setPanel({main:{act:'up',label:`تطوير (${M(up)})`,icon:'up',off:!can},second:{act:'skip',label:'تخطي',icon:'next'},
+    pill:can?`الرصيد المتبقي: ${M(pl.money-up)}`:''},act=>{
     if(S.pending!==p) return;
     if(!(act==='up'&&upgradeProp(i))) log(`${pl.name} لم يطوّر ${t.name}`);
     finish();
@@ -1109,6 +1376,7 @@ function maybeAI(){
   aiTimer=setTimeout(()=>{
     if(e!==epoch||!S||S.turn!==turn||S.pending||busy) return;
     if(sheetOpen()) return maybeAI();
+    if(aiTrade()) return maybeAI();
     const pl=cur(); aiPartner();
     const t=threat(pl);
     const danger=t.expected>pl.money*.2||t.max>pl.money||pl.money<120;
@@ -1128,17 +1396,17 @@ function aiRentChoice(i){
 }
 async function aiPending(p){
   const e=epoch;
-  if(p.tile!==undefined&&p.type!=='notice') tileCard(p.tile,isProp(p.tile)?`<span class="price">${M(p.type==='buy'?TILES[p.tile].price:rentOf(p.tile))}</span>`:'');
+  if(p.tile!==undefined&&p.type!=='notice') tileCard(p.tile,isProp(p.tile)?`<span class="price">${M(p.type==='buy'?priceOf(p.tile,cur()):rentOf(p.tile))}</span>`:'');
   await sleep(800);
   if(e!==epoch||S.pending!==p) return;
   if(sheetOpen()) return aiPending(p);
   const pl=cur(), i=p.tile;
   if(p.type==='buy'){
-    if(!(pl.money-TILES[i].price>=reserveFor(pl)&&buyProp(i))) log(`${pl.name} تجاوز ${TILES[i].name}`);
-    return finish();
+    if(pl.money-priceOf(i,pl)>=reserveFor(pl)&&buyProp(i)) return finish();
+    log(`${pl.name} لم يشترِ ${TILES[i].name}`); return startAuction(i);
   }
   if(p.type==='manage'){
-    if(!(pl.money-TILES[i].upgrade>=reserveFor(pl)&&upgradeProp(i))) log(`${pl.name} لم يطوّر ${TILES[i].name}`);
+    if(!(pl.money-upOf(i,pl)>=reserveFor(pl)&&upgradeProp(i))) log(`${pl.name} لم يطوّر ${TILES[i].name}`);
     return finish();
   }
   if(p.type==='rent'){
@@ -1189,6 +1457,57 @@ function stopFx(){ parts=[]; }
 /* =====================================================================
    أوراق المعلومات والقائمة
 ===================================================================== */
+const canTrade=()=>!!S&&!S.over&&!busy&&!cur().ai&&(!S.pending||S.pending.type==='summary')&&Date.now()>=lockUntil;
+function doTrade(i,buyer,price){
+  const st=S.props[i], seller=S.players[st.o];
+  if(buyer.money<price) return false;
+  buyer.money-=price; seller.money+=price; buyer.stats.bought++;
+  S.props[i]={o:buyer.id,l:st.l};
+  S.partners=S.partners.filter(x=>!(x.tile===i&&x.holder===buyer.id));
+  log(`${buyer.name} اشترى ${TILES[i].name} من ${seller.name} بمبلغ ${fmt(price)}`);
+  save(); render(); flashTile(i); return true;
+}
+/* إشعار المالك بالعرض */
+function askOwner(i,buyer,price){
+  const owner=S.players[S.props[i].o];
+  SOUND.play('turn');
+  openSheet(`${hero(i)}<h2>إشعار إلى ${esc(owner.name)}</h2><p>${esc(buyer.name)} يعرض شراء ${TILES[i].name} بمبلغ ${M(price)}</p>
+    <p>قيمة العقار عليك ${M(invested(i))}، وإيجاره ${M(rentOf(i))}</p>
+    <div class="row"><button class="btn gold" data-act="yes">أوافق</button><button class="btn red" data-act="no">أرفض</button></div>`,act=>{
+    if(act!=='yes'&&act!=='no') return;
+    closeSheet();
+    const ok=act==='yes'&&doTrade(i,buyer,price);
+    if(!ok) log(`${owner.name} رفض عرض ${buyer.name}`);
+    toast(ok?'تمت الصفقة':'رُفض العرض');
+  });
+}
+const readNumber=v=>+String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,'');
+function makeOffer(i){
+  const pl=cur(), st=S.props[i];
+  if(!canTrade()||!st.s||st.o===null||st.o===pl.id) return;
+  const price=readNumber($('#offer').value);
+  if(!price) return toast('اكتب السعر أولاً');
+  if(price>pl.money) return toast('رصيدك لا يكفي');
+  const owner=S.players[st.o];
+  if(!owner.ai) return askOwner(i,pl,price);
+  closeSheet();
+  if(price>=r10(invested(i)*1.2+rentOf(i)*.5)){ doTrade(i,pl,price); toast(owner.name+' وافق على العرض'); }
+  else { log(`${owner.name} رفض عرض ${pl.name}`); toast(owner.name+' رفض العرض'); }
+}
+/* الذكاء: يعرض للبيع عند الحاجة، ويقدم عروضاً على المعروض */
+function aiTrade(){
+  const pl=cur(), mine=owned(pl.id);
+  mine.forEach(i=>S.props[i].s=false);
+  if(pl.money<150&&mine.length) S.props[mine.sort((a,b)=>rentOf(a)-rentOf(b))[0]].s=true;
+  renderTiles();
+  if(S.flags.asked) return false;
+  S.flags.asked=true;
+  const i=S.props.map((x,i)=>i).find(i=>{ const x=S.props[i]; return x.s&&x.o!==null&&x.o!==pl.id&&pl.money-r10(invested(i)*1.2)>=reserveFor(pl); });
+  if(i===undefined) return false;
+  const price=r10(invested(i)*1.2);
+  if(S.players[S.props[i].o].ai){ doTrade(i,pl,price); return false; }
+  askOwner(i,pl,price); return true;
+}
 function showTileInfo(i){
   if(!S) return;
   const t=TILES[i];
@@ -1198,12 +1517,22 @@ function showTileInfo(i){
     body=`<span class="tag">${GAME_CONFIG.types[t.type].name}</span><h2>${t.name}</h2>
       <p>${st.o===null?'غير مملوك':'المالك: '+esc(S.players[st.o].name)}${part?'، الشريك: '+esc(S.players[part.holder].name):''}</p>
       <div class="stats"><div><small>السعر</small><b>${M(t.price)}</b></div><div><small>التطوير</small><b>${M(t.upgrade)}</b></div><div><small>المستوى</small><b>${st.l} / 3</b></div></div>
-      <div class="list">${GAME_CONFIG.levelMultipliers.map((m,l)=>`<div>${l===st.l?'<b>':''}إيجار المستوى ${l}: ${M(r10(t.rent*m))}${l===st.l?' (الحالي)</b>':''}</div>`).join('')}</div>`;
+      <div class="list">${GAME_CONFIG.levelMultipliers.map((m,l)=>`<div>${l===st.l?'<b>':''}إيجار المستوى ${l}: ${M(r10(t.rent*m*rentFactor(i)))}${l===st.l?' (الحالي)</b>':''}</div>`).join('')}</div>`;
   } else {
     const d={gift:'مبلغ مالي أو بطاقة خاصة',loss:'رسوم تُدفع للبنك',street:'مربع آمن بلا تأثير',event:'حدث عشوائي يغيّر مجرى اللعب',start:`كل مرور يمنحك ${fmt(GAME_CONFIG.passStartBonus)}`};
     body=`<h2>${t.name}</h2><p>${rich(d[t.type])}</p>`;
   }
-  openSheet(`${hero(i)}${body}<div class="row"><button class="btn" data-act="close">إغلاق</button></div>`);
+  let trade='';
+  if(isProp(i)&&S.props[i].o!==null){
+    const st=S.props[i], mine=st.o===cur().id;
+    if(canTrade()&&mine) trade=`<button class="btn gold" data-act="sale">${st.s?'إلغاء العرض للبيع':'اعرضه للبيع'}</button>`;
+    else if(canTrade()&&st.s) trade=`<input id="offer" inputmode="numeric" autocomplete="off" placeholder="اكتب سعرك، رصيدك ${cur().money}" style="width:100%;min-height:48px;border-radius:14px;border:2px solid #b99a55;background:#0006;text-align:center;font-size:18px;font-weight:900;user-select:text;-webkit-user-select:text"><button class="btn gold" data-act="offer">أرسل العرض للمالك</button>`;
+    else if(st.s) body+='<p>معروض للبيع</p>';
+  }
+  openSheet(`${hero(i)}${body}<div class="col">${trade}<button class="btn" data-act="close">إغلاق</button></div>`,act=>{
+    if(act==='offer') return makeOffer(i);
+    if(act==='sale'&&canTrade()&&S.props[i].o===cur().id){ S.props[i].s=!S.props[i].s; closeSheet(); save(); render(); }
+  });
 }
 function showCardInfo(k){
   if(!S) return;
@@ -1241,7 +1570,7 @@ function showMenu(){
     if(act==='log') showLog();
     if(act==='settings') showSettings();
     if(act==='home'){ save(); leaveGame(); }
-    if(act==='again') confirmSheet('تبدأ مباراة جديدة وتُمسح الحالية','ابدأ من جديد',()=>newGame(S.players.slice().sort((a,b)=>a.id-b.id).map(p=>({name:p.name,color:p.color,ai:p.ai})),S.mode));
+    if(act==='again') confirmSheet('تبدأ مباراة جديدة وتُمسح الحالية','ابدأ من جديد',()=>newGame(S.players.slice().sort((a,b)=>a.id-b.id).map(p=>({name:p.name,color:p.color,ai:p.ai})),S.mode,S.mapChoice));
     if(act==='reset') confirmSheet('سيُمسح الحفظ وتعود إلى شاشة الإعداد','امسح الحفظ',resetAll);
   });
 }
@@ -1256,7 +1585,14 @@ const RULES=()=>[
   ['protect','تحفظ 3 بطاقات خاصة وتستخدمها وقت الدفع'],
   ['start',`المرور بالبداية يمنحك ${fmt(GAME_CONFIG.passStartBonus)}`],
   ['loss','إن لم يكفِ رصيدك تبيع عقاراتك، أو تفلس'],
-  ['crown','عند انتهاء الوقت يفوز الأغنى: المال مع قيمة العقارات']
+  ['crown','الفائز صاحب أعلى نقاط: قيمة العقارات + 150 لكل عقار + 100 لكل تطوير + مرة ونصف الإيجارات المحصلة + خُمس المال فقط'],
+  ['house','3 عقارات من نفس النوع تضاعف إيجارها'],
+  ['crown','لكل لاعب مهمة سرية بـ800 نقطة تُكشف بالنهاية'],
+  ['card','العقار الذي لا يُشترى يدخل المزاد'],
+  ['user','الشخصيات: تاجر، مقاول، جابي، محظوظ'],
+  ['event','كل 3 جولات حدث يقلب اللعبة'],
+  ['dice','إن وقفت مع منافس بنفس المربع يمكنك تحديه بالنرد'],
+  ['coin','انقر عقارك في دورك لعرضه للبيع، وانقر عقاراً معروضاً لتقديم سعر']
 ];
 const rulesHTML=()=>`<div class="list">${RULES().map(([i,t])=>`<div>${icon(i)}${rich(t)}</div>`).join('')}</div>`;
 function showHelp(){
@@ -1297,38 +1633,38 @@ const LINEART=(()=>{
   for(let x=0;x<420;x+=70){ const y=60+(x*7%50); h+=`<path d="M${x+5} 200V${y}L${x+35} ${y-30}L${x+65} ${y}V200M${x+18} ${y+25}h12v18h-12zM${x+42} ${y+25}h12v18h-12zM${x+25} 200v-30a10 10 0 0 1 20 0v30"/>`; }
   return `<svg class="lineart" viewBox="0 0 420 200" preserveAspectRatio="xMidYMin slice" fill="none" stroke="#e8c678" stroke-width="1.200">${h}</svg>`;
 })();
-function setupScreen(html,fn){
-  openOverlay('#setup',`${LINEART}<div class="frame"></div><div class="screen">${html}</div>`,fn);
+function setupScreen(html,fn,kind=''){
+  openOverlay('#setup',`${LINEART}<div class="frame"></div><div class="screen ${kind}">${html}</div>`,fn);
 }
 function showSetup(){
   const saved=loadSave(), canResume=saved&&!saved.over;
   const b=(act,left,label,right,gold)=>`<button class="btn ${gold?'gold':''}" data-act="${act}">${right?icon(right):'<i></i>'}<span>${label}</span>${icon(left)}</button>`;
   setupScreen(`<button class="round l" data-act="settings" aria-label="الإعدادات">${icon('gear')}</button>
     <button class="round r" data-act="mute" aria-label="الصوت">${icon(SET.music||SET.sfx?'sound':'mute')}</button>
-    <div style="height:clamp(34px,9vh,90px);flex:none"></div>${CROWN}
-    <h1 class="name">صراع السلطة</h1><div class="divider" style="width:70%">◆</div><div class="subtitle">لعبة العقارات والنفوذ</div>
-    <div class="menu">
+    <div class="brand"><div style="height:clamp(34px,9vh,90px);flex:none" class="spacer"></div>${CROWN}
+    <h1 class="name">صراع السلطة</h1><div class="divider" style="width:70%">◆</div><div class="subtitle">لعبة العقارات والنفوذ</div></div>
+    <div class="acts"><div class="menu">
       ${canResume?b('resume','next','متابعة المباراة','',true):''}
       ${b('new','dice','مباراة جديدة','castle',!canResume)}
       ${b('how','book','كيف تلعب؟')}
       ${b('settings','gear','الإعدادات والصوت')}
     </div>
-    <button class="link" data-act="winners">سجل الفائزين</button>`,act=>{
+    <button class="link" data-act="winners">سجل الفائزين</button></div>`,act=>{
     if(act==='resume') resume(saved);
     if(act==='new') showNewGame();
     if(act==='how') showHelp();
     if(act==='settings') showSettings();
     if(act==='winners') showWinners();
     if(act==='mute'){ SET.music=SET.sfx=!(SET.music||SET.sfx); saveSettings(); SOUND.apply(); showSetup(); }
-  });
+  },'home');
 }
 function showWinners(){
   let list=[];
   try{ list=JSON.parse(localStorage.getItem(WINNERS_KEY))||[]; }catch(e){}
-  openSheet(`<h2>سجل الفائزين</h2><div class="list">${list.length?list.map(w=>`<div>${icon('crown')}<b>${esc(w.name)}</b>، ${M(w.worth)}، ${esc(w.mode)}، <bdi>${esc(w.date)}</bdi></div>`).join(''):'<div>لا يوجد فائزون بعد</div>'}</div>
+  openSheet(`<h2>سجل الفائزين</h2><div class="list">${list.length?list.map(w=>`<div>${icon('crown')}<b>${esc(w.name)}</b>، ${w.score!==undefined?w.score+' نقطة':M(w.worth)}، ${esc(w.mode)}، <bdi>${esc(w.date)}</bdi></div>`).join(''):'<div>لا يوجد فائزون بعد</div>'}</div>
     <div class="row"><button class="btn gold" data-act="close">إغلاق</button></div>`);
 }
-const SEATS={count:2,mode:'short',list:null};
+const SEATS={count:2,mode:'short',map:'random',list:null};
 function showNewGame(){
   if(!SEATS.list){
     const pool=AI_NAMES.slice().sort(()=>Math.random()-.5);
@@ -1340,25 +1676,28 @@ function showNewGame(){
     setupScreen(`<button class="round r" data-act="back" aria-label="رجوع">${icon('back')}</button><span class="backlbl">رجوع</span>
       <div style="height:clamp(26px,6vh,60px);flex:none"></div>${CROWN.replace('class="crown"','class="crown" style="width:80px"')}
       <h1 class="name sm">مباراة جديدة</h1>
-      <div class="divider">عدد اللاعبين</div>
+      <div class="cols"><div class="col-a"><div class="divider">عدد اللاعبين</div>
       <div class="pills">${[4,3,2].map(n=>`<button data-act="n:${n}" class="${n===count?'sel':''}">${n} لاعبين</button>`).join('')}</div>
       <div class="divider">مدة المباراة</div>
       <div class="pills">${Object.entries(GAME_CONFIG.modes).map(([k,m])=>`<button data-act="m:${k}" class="${k===SEATS.mode?'sel':''}">${m.name}<small>${m.minutes} دقائق</small></button>`).join('')}</div>
-      <div class="divider">اللاعبون</div>
+      <div class="divider">شكل الخريطة</div>
+      <div class="pills maps">${[...Object.entries(SHAPES),['random','عشوائي']].map(([k,n])=>`<button data-act="g:${k}" class="${k===SEATS.map?'sel':''}" aria-label="${n}" aria-pressed="${k===SEATS.map}" title="${n}">${mapIcon(k)}</button>`).join('')}</div>
+      </div><div class="col-b"><div class="divider">اللاعبون</div>
       ${seats.slice(0,count).map((q,k)=>`<div class="seat" style="--c:${GAME_CONFIG.playerColors[k]}"><span class="av">${icon(q.ai?'bot':'user')}</span>
         <input id="name${k}" maxlength="12" ${q.ai?'readonly':''} placeholder="اللاعب ${k+1}" value="${esc(q.ai?q.bot:q.name)}" aria-label="اسم اللاعب ${k+1}" autocomplete="off">
         <button class="${q.ai?'ai':''}" data-act="k:${k}">${icon(q.ai?'bot':'user')}${q.ai?'ذكاء':'لاعب'}</button></div>`).join('')}
       <div style="min-height:10px;flex:none"></div>
-      <button class="btn gold start" data-act="start">${icon('dice')}ابدأ المباراة</button>`,act=>{
+      <button class="btn gold start" data-act="start">${icon('dice')}ابدأ المباراة</button></div></div>`,act=>{
       for(let k=0;k<count;k++) if(!seats[k].ai) seats[k].name=$('#name'+k).value;
       if(act==='back') return showSetup();
       if(act==='start') return start();
       if(act.startsWith('n:')) SEATS.count=+act.slice(2);
       if(act.startsWith('m:')) SEATS.mode=act.slice(2);
+      if(act.startsWith('g:')) SEATS.map=act.slice(2);
       if(act.startsWith('k:')) seats[+act.slice(2)].ai=!seats[+act.slice(2)].ai;
       if(seats.slice(0,SEATS.count).every(q=>q.ai)){ seats[0].ai=false; toast('يلزم لاعب حقيقي واحد'); }
       draw();
-    });
+    },'newgame');
     $('#setup').scrollTop=top;
   };
   const start=()=>{
@@ -1370,13 +1709,13 @@ function showNewGame(){
       return {name,color:GAME_CONFIG.playerColors[k],ai:q.ai};
     });
     const saved=loadSave();
-    if(saved&&!saved.over) confirmSheet('بدء مباراة جديدة يمسح المحفوظة','ابدأ',()=>newGame(list,SEATS.mode));
-    else newGame(list,SEATS.mode);
+    if(saved&&!saved.over) confirmSheet('بدء مباراة جديدة يمسح المحفوظة','ابدأ',()=>newGame(list,SEATS.mode,SEATS.map));
+    else newGame(list,SEATS.mode,SEATS.map);
   };
   draw();
 }
 function resume(data){
-  setMode(data.mode);
+  setMode(data.mode); applyNames(data.names); MAP=SHAPES[data.map]?data.map:'square';
   epoch++; busy=false; S=data; shownMoney={}; closeModal(); closeSheet();
   $('#setup').classList.remove('show'); $('#setup').innerHTML='';
   buildBoard(); render(); setDice(S.dice,false);
@@ -1389,7 +1728,7 @@ function gameOver(){
   const w=ranking()[0];
   try{
     const list=JSON.parse(localStorage.getItem(WINNERS_KEY))||[];
-    list.unshift({name:w.name,worth:worth(w),mode:MODE.name,date:new Date().toLocaleDateString('en-GB')});
+    list.unshift({name:w.name,score:worth(w),mode:MODE.name,date:new Date().toLocaleDateString('en-GB')});
     localStorage.setItem(WINNERS_KEY,JSON.stringify(list.slice(0,20)));
   }catch(e){}
   save(); showResults();
@@ -1402,10 +1741,10 @@ function showResults(){
   const rentTotal=S.players.reduce((s,p)=>s+p.stats.rentIn,0);
   const best=Math.max(...S.players.map(p=>p.stats.best));
   openModal(`${icon('crown')}<h2 style="font-size:28px">${esc(winner.name)} ملك المدينة</h2>
-    ${alive().length>1?`<p>${S.timeLeft<=0?'انتهى الوقت':'أفلس كل اللاعبين الحقيقيين'}، الفائز هو الأغنى</p>`:''}
-    <div class="stats"><div><small>الرصيد</small><b>${M(winner.money)}</b></div><div><small>قيمة الممتلكات</small><b>${M(value(winner))}</b></div><div><small>صافي الثروة</small><b>${M(winner.money+value(winner))}</b></div></div>
-    ${order.map((p,k)=>`<div class="rank" style="--c:${p.color}"><span class="n">${k+1}</span><div class="d"><b>${esc(p.name)}</b>
-      الرصيد ${M(p.money)}، الممتلكات ${M(value(p))}<br>إيجارات محصلة ${M(p.stats.rentIn)}، مشتريات ${p.stats.bought}${p.bankrupt?`، أفلس في الجولة ${p.stats.outRound}`:''}</div></div>`).join('')}
+    ${alive().length>1?`<p>${S.timeLeft<=0?'انتهى الوقت':'أفلس كل اللاعبين الحقيقيين'}، الفائز صاحب أعلى نقاط</p>`:''}
+    <div class="stats">${(()=>{const c=scoreParts(winner);return [['العقارات',c.assets],['عدد العقارات',c.count],['التطوير',c.levels],['الإيجارات',c.rent],['المال',c.cash],['المهمة',c.mission],['المجموع',worth(winner)]].map(([n,v])=>`<div><small>${n}</small><b>${v}</b></div>`).join('')})()}</div>
+    ${order.map((p,k)=>`<div class="rank" style="--c:${p.color}"><span class="n">${k+1}</span><div class="d"><b>${esc(p.name)} — ${worth(p)} نقطة</b>
+      الرصيد ${M(p.money)}، الممتلكات ${M(value(p))}<br>إيجارات محصلة ${M(p.stats.rentIn)}، عقارات ${owned(p.id).length}${MISSIONS[p.mission]?`<br>المهمة: ${rich(MISSIONS[p.mission].text)} ${missionDone(p)?'✓ +'+MISSION_BONUS:'✗'}`:''}${p.bankrupt?`، أفلس في الجولة ${p.stats.outRound}`:''}</div></div>`).join('')}
     <p>الجولات ${S.round}، الأدوار ${S.turns}، مجموع الإيجارات ${M(rentTotal)}، أكبر بطاقة ${M(best)}</p>
     <div class="row"><button class="btn gold" data-act="new">مباراة جديدة</button></div>`,()=>resetAll());
   burst(220,true);
@@ -1416,6 +1755,43 @@ function showResults(){
    التشغيل
 ===================================================================== */
 $('#menuBtn').onclick=showMenu;
+/* تكبير الواجهة على الشاشات الكبيرة: التصميم الأساس 1280×720 */
+function fitScale(){ document.documentElement.style.setProperty('--z',Math.max(1,Math.min(innerWidth/1280,innerHeight/720)).toFixed(3)); }
+addEventListener('resize',fitScale); fitScale();
+/* التنقل بالأسهم وزر الاختيار */
+const layer=()=>['#sheet','#modal','#setup'].map($).find(o=>o.classList.contains('show'))||$('#app');
+const focusables=()=>[...layer().querySelectorAll('button:not(:disabled),input')].filter(e=>e.getClientRects().length);
+const firstChoice=()=>{ const f=focusables(); return f.find(e=>e.classList.contains('gold'))||f[0]; };
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'||e.key==='GoBack'){
+    if($('#sheet').classList.contains('show')) closeSheet();
+    else if(S&&!$('#setup').classList.contains('show')&&!$('#modal').classList.contains('show')) showMenu();
+    return;
+  }
+  const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  const list=focusables(), now=list.includes(document.activeElement)?document.activeElement:null;
+  if(!dir){
+    if(e.key==='Enter'&&!now&&document.body.classList.contains('kb')){ e.preventDefault(); firstChoice()?.click(); }
+    return;
+  }
+  if(now&&(now.type==='range'||now.type==='text')&&dir[0]) return;
+  e.preventDefault(); document.body.classList.add('kb');
+  if(!now) return firstChoice()?.focus();
+  const mid=el=>{ const r=el.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2]; };
+  const [x,y]=mid(now);
+  let best=null, score=Infinity;
+  list.forEach(el=>{
+    if(el===now) return;
+    const [a,b]=mid(el), along=(a-x)*dir[0]+(b-y)*dir[1], across=Math.abs((a-x)*dir[1])+Math.abs((b-y)*dir[0]);
+    if(along>4&&along+across*2<score){ best=el; score=along+across*2; }
+  });
+  best?.focus();
+});
+addEventListener('pointerdown',()=>document.body.classList.remove('kb'));
+new MutationObserver(()=>{
+  if(!document.body.classList.contains('kb')||focusables().includes(document.activeElement)) return;
+  const t=firstChoice(); if(t&&t.id!=='menuBtn') t.focus();
+}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','disabled']});
 setInterval(()=>{
   if(!S||S.over||document.hidden||S.timeLeft<=0||$('#setup').classList.contains('show')||sheetOpen()) return;
   S.timeLeft--; renderClock();
